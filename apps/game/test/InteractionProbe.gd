@@ -1,0 +1,148 @@
+extends Node
+
+
+func _ready() -> void:
+	print("[play] interaction probe start")
+	await get_tree().create_timer(0.6).timeout
+
+	World.go_casa()
+	await get_tree().create_timer(0.6).timeout
+	await RenderingServer.frame_post_draw
+
+	var casa := get_tree().current_scene
+	_snap_for_diff("casa-before", casa)
+
+	var stove := casa.get_node_or_null("Interactables/Stove/Area") as Interactable
+	if stove:
+		print("[play] TAP stove verb 1/3 (light) — expect flame badge appears")
+		_simulate_mouse_click_on(stove)
+		await get_tree().create_timer(0.4).timeout
+		await RenderingServer.frame_post_draw
+		_snap_for_diff("casa-after-light", casa)
+		print("[play]   persist state = %s" % str(stove._state_toggles))
+
+		print("[play] TAP stove verb 2/3 (stir) — expect spin animation, no new badge")
+		_simulate_mouse_click_on(stove)
+		await get_tree().create_timer(0.6).timeout
+		await RenderingServer.frame_post_draw
+		_snap_for_diff("casa-after-stir", casa)
+
+		print("[play] TAP stove verb 3/3 (warm) — expect warm-color pulse")
+		_simulate_mouse_click_on(stove)
+		await get_tree().create_timer(0.4).timeout
+		await RenderingServer.frame_post_draw
+		_snap_for_diff("casa-after-warm", casa)
+
+	var torch := casa.get_node_or_null("Interactables/Torch/Area") as Interactable
+	if torch:
+		print("[play] TAP torch (light) then (dim) — expect flame badge appears then disappears")
+		_simulate_mouse_click_on(torch)
+		await get_tree().create_timer(0.4).timeout
+		_snap_for_diff("casa-torch-lit", casa)
+		_simulate_mouse_click_on(torch)
+		await get_tree().create_timer(0.4).timeout
+		_snap_for_diff("casa-torch-dimmed", casa)
+
+	var door := casa.get_node_or_null("Interactables/DoorInner/Area") as Interactable
+	if door:
+		print("[play] TAP inner door — expect transition to casa_bedroom")
+		_simulate_mouse_click_on(door)
+		await get_tree().create_timer(0.6).timeout
+		await RenderingServer.frame_post_draw
+		var now := get_tree().current_scene
+		print("[play]   arrived at %s" % now.name)
+		_snap_for_diff("bedroom-arrival", now)
+
+		var bed := now.get_node_or_null("Interactables/Bed/Area") as Interactable
+		if bed:
+			print("[play] TAP bedroom bed (tuck) — expect heart overlay")
+			_simulate_mouse_click_on(bed)
+			await get_tree().create_timer(0.4).timeout
+			_snap_for_diff("bedroom-bed-tucked", now)
+
+		var door_out := now.get_node_or_null("Interactables/DoorOut/Area") as Interactable
+		if door_out:
+			print("[play] TAP door-out — expect transition back to casa kitchen")
+			_simulate_mouse_click_on(door_out)
+			await get_tree().create_timer(0.6).timeout
+			var nxt := get_tree().current_scene
+			print("[play]   arrived at %s" % nxt.name)
+
+	World.go_pueblo()
+	await get_tree().create_timer(0.6).timeout
+	await RenderingServer.frame_post_draw
+	var pueblo := get_tree().current_scene
+	_snap_for_diff("pueblo-arrival", pueblo)
+
+	var well := pueblo.get_node_or_null("Interactables/Well/Area") as Interactable
+	if well:
+		print("[play] TAP well (draw) — expect bucket overlay + stretch animation")
+		_simulate_mouse_click_on(well)
+		await get_tree().create_timer(0.4).timeout
+		_snap_for_diff("pueblo-well-drew", pueblo)
+
+	var villager_area := pueblo.get_node_or_null("Villager/TapArea") as Interactable
+	if villager_area:
+		print("[play] TAP villager — expect greet")
+		_simulate_mouse_click_on(villager_area)
+		await get_tree().create_timer(0.4).timeout
+		_snap_for_diff("pueblo-villager-tapped", pueblo)
+
+	print("[play] verifying input contention fix: tapping prop should NOT move kid")
+	World.go_pueblo()
+	await get_tree().create_timer(0.6).timeout
+	var p2 := get_tree().current_scene
+	var kid := p2.get_node_or_null("Kid") as Node2D
+	if kid:
+		var kid_before := kid.global_position
+		print("[play]   kid position before = %s" % str(kid_before))
+		var stump := p2.get_node_or_null("Interactables/Stump/Area") as Interactable
+		if stump:
+			_simulate_mouse_click_on(stump)
+			await get_tree().create_timer(0.1).timeout
+			var kid_after := kid.global_position
+			print("[play]   kid position after = %s" % str(kid_after))
+			if kid_before.distance_to(kid_after) < 2.0:
+				print("[play]   ✓ kid did not move — input contention fix works")
+			else:
+				print("[play]   ✗ kid moved by %.1f px — input contention STILL a problem" % kid_before.distance_to(kid_after))
+
+	print("[play] DONE — all interactions exercised")
+	get_tree().quit(0)
+
+
+func _simulate_mouse_click_on(area: Area2D) -> void:
+	if area == null:
+		push_warning("[play] cannot click nil area")
+		return
+	var shape := area.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape == null:
+		push_warning("[play] area has no collision shape")
+		return
+	var local_center := shape.position
+	var world := area.to_global(local_center)
+	var vp := area.get_viewport()
+	if vp == null:
+		return
+	var canvas_xform := area.get_viewport_transform()
+	var screen_pos := canvas_xform * world
+	print("[play]   click on %s: local=%s world=%s screen=%s" % [area.get_parent().name, str(local_center), str(world), str(screen_pos)])
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	down.position = screen_pos
+	down.global_position = screen_pos
+	vp.push_input(down)
+	await get_tree().create_timer(0.02).timeout
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	up.position = screen_pos
+	up.global_position = screen_pos
+	vp.push_input(up)
+
+
+func _snap_for_diff(label: String, _scene: Node) -> void:
+	var img := get_viewport().get_texture().get_image()
+	var p := "/tmp/mio-shots/qa-%s.png" % label
+	img.save_png(p)

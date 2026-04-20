@@ -1,0 +1,117 @@
+[gd_scene load_steps=9 format=3 uid="uid://casabed0miomundo"]
+
+[ext_resource type="Script" path="res://src/rooms/Room.gd" id="1_room"]
+[ext_resource type="PackedScene" uid="uid://kid0miomundo000" path="res://src/characters/Kid.tscn" id="2_kid"]
+[ext_resource type="Script" path="res://src/objects/Interactable.gd" id="3_interactable"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/dungeon/tile_0055.png" id="t_bed"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/dungeon/tile_0090.png" id="t_chest2"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/dungeon/tile_0066.png" id="t_rug"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/dungeon/tile_0045.png" id="t_door"]
+
+[sub_resource type="RectangleShape2D" id="RectShape_prop"]
+size = Vector2(16, 16)
+
+[sub_resource type="RectangleShape2D" id="RectShape_exit"]
+size = Vector2(64, 96)
+
+[node name="CasaBedroom" type="Node2D"]
+script = ExtResource("1_room")
+tile_dir = "res://assets/imported/tiles/dungeon/"
+floor_tile = 36
+wall_tile_top = 14
+wall_tile_side = 16
+room_cols = 15
+room_rows = 9
+scene_key = &"casa_bedroom"
+kid_spawn_cell = Vector2i(2, 5)
+
+[node name="Floor" type="Node2D" parent="."]
+
+[node name="Walls" type="Node2D" parent="."]
+
+[node name="Interactables" type="Node2D" parent="."]
+
+[node name="Bed" type="Node2D" parent="Interactables"]
+position = Vector2(320, 192)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Bed"]
+texture = ExtResource("t_bed")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Bed"]
+script = ExtResource("3_interactable")
+object_id = &"casa_bedroom.bed"
+verbs = Array[StringName]([&"tuck", &"jump", &"hide"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Bed/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Chest2" type="Node2D" parent="Interactables"]
+position = Vector2(576, 320)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Chest2"]
+texture = ExtResource("t_chest2")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Chest2"]
+script = ExtResource("3_interactable")
+object_id = &"casa_bedroom.chest2"
+verbs = Array[StringName]([&"open", &"shine", &"lock"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Chest2/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Rug" type="Node2D" parent="Interactables"]
+position = Vector2(640, 192)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Rug"]
+texture = ExtResource("t_rug")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Rug"]
+script = ExtResource("3_interactable")
+object_id = &"casa_bedroom.rug"
+verbs = Array[StringName]([&"fluff", &"peek", &"straighten"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Rug/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="DoorOut" type="Node2D" parent="Interactables"]
+position = Vector2(64, 192)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/DoorOut"]
+texture = ExtResource("t_door")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/DoorOut"]
+script = ExtResource("3_interactable")
+object_id = &"casa_bedroom.door.out"
+verbs = Array[StringName]([&"knock", &"open", &"creak"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/DoorOut/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Kid" parent="." instance=ExtResource("2_kid")]
+
+[node name="ExitToMap" type="Area2D" parent="."]
+position = Vector2(32, 510)
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitToMap"]
+shape = SubResource("RectShape_exit")

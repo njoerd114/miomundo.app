@@ -1,9 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://boot0miomundo000"]
 
 [ext_resource type="Script" path="res://src/boot/Boot.gd" id="1_script"]
-
-[sub_resource type="LabelSettings" id="LabelSettings_boot"]
-font_size = 64
+[ext_resource type="Texture2D" path="res://brand/wordmark.svg" id="2_wordmark"]
 
 [node name="Boot" type="Node2D"]
 script = ExtResource("1_script")
@@ -13,12 +11,7 @@ offset_right = 960.0
 offset_bottom = 540.0
 color = Color(0.2, 0.7, 0.55, 1)
 
-[node name="Logo" type="Label" parent="."]
-offset_left = 0.0
-offset_top = 200.0
-offset_right = 960.0
-offset_bottom = 340.0
-text = "MioMundo"
-label_settings = SubResource("LabelSettings_boot")
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Wordmark" type="Sprite2D" parent="."]
+texture = ExtResource("2_wordmark")
+position = Vector2(480, 270)
+texture_filter = 4

@@ -7,15 +7,19 @@ func _ready() -> void:
 	World.go_casa()
 	await get_tree().create_timer(0.5).timeout
 	await RenderingServer.frame_post_draw
-	_snap("02-casa")
+	_snap("02-casa-kitchen")
+	World.go_casa_bedroom()
+	await get_tree().create_timer(0.5).timeout
+	await RenderingServer.frame_post_draw
+	_snap("03-casa-bedroom")
 	World.go_pueblo()
 	await get_tree().create_timer(0.5).timeout
 	await RenderingServer.frame_post_draw
-	_snap("03-pueblo")
+	_snap("04-pueblo")
 	World.go_map()
 	await get_tree().create_timer(0.5).timeout
 	await RenderingServer.frame_post_draw
-	_snap("04-map-return")
+	_snap("05-map-return")
 	print("[render] DONE")
 	get_tree().quit(0)
 

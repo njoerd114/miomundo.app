@@ -24,7 +24,7 @@ func _ready() -> void:
 					print("[smoke]   %s: %d verbs: %s" % [i.object_id, i.verbs.size(), str(i.verbs)])
 		print("[smoke] casa total verbs = %d" % total_verbs)
 
-	var saw_events := 0
+	var saw: Array[int] = [0]
 	var emit_verbs: Array = []
 	var interactable_list: Array[Interactable] = []
 	for child in interactables.get_children():
@@ -32,13 +32,13 @@ func _ready() -> void:
 			if sub is Interactable:
 				interactable_list.append(sub as Interactable)
 	for i in interactable_list:
-		i.interacted.connect(func(verb, _actor):
-			saw_events += 1
+		i.interacted.connect(func(verb: StringName, _actor: Node) -> void:
+			saw[0] += 1
 			emit_verbs.append(String(verb)))
 	for i in interactable_list:
 		i._cycle_verb(i)
 	await get_tree().create_timer(0.2).timeout
-	print("[smoke] simulated %d taps, received %d signals, verbs=%s" % [interactable_list.size(), saw_events, str(emit_verbs)])
+	print("[smoke] simulated %d taps, received %d signals, verbs=%s" % [interactable_list.size(), saw[0], str(emit_verbs)])
 	print("[smoke] Save.interacted_objects = %s" % str(Save.data.interacted_objects))
 
 	World.go_pueblo()

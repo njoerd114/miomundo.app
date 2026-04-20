@@ -17,6 +17,12 @@ func _ready() -> void:
 		get_tree().root.call_deferred("add_child", rp)
 		World.call_deferred("go_map")
 		return
+	if args.has("--qa") or user_args.has("--qa"):
+		var qa_script: Script = load("res://test/InteractionProbe.gd")
+		var qa: Node = qa_script.new()
+		qa.name = "InteractionProbe"
+		get_tree().root.call_deferred("add_child", qa)
+		return
 
 	await get_tree().create_timer(0.6).timeout
 	var target: String = Save.data.get("last_scene", "map")

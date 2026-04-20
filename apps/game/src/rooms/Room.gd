@@ -115,8 +115,19 @@ func _connect_interactables() -> void:
 				(area as Interactable).interacted.connect(_on_object_interacted)
 
 
-func _on_object_interacted(_verb: StringName, _actor: Node) -> void:
-	pass
+func _on_object_interacted(verb: StringName, actor: Node) -> void:
+	var interactable := actor as Interactable
+	if interactable == null:
+		return
+	_handle_transition(interactable.object_id, verb)
+
+
+func _handle_transition(object_id: StringName, _verb: StringName) -> void:
+	match object_id:
+		&"casa.door.inner":
+			World.go_casa_bedroom()
+		&"casa_bedroom.door.out":
+			World.go_casa()
 
 
 func _unhandled_input(event: InputEvent) -> void:

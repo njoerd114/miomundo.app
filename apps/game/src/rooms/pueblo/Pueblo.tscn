@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://pblo0miomundo000"]
+[gd_scene load_steps=10 format=3 uid="uid://pblo0miomundo000"]
 
 [ext_resource type="Script" path="res://src/rooms/Room.gd" id="1_room"]
 [ext_resource type="PackedScene" uid="uid://kid0miomundo000" path="res://src/characters/Kid.tscn" id="2_kid"]
@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/imported/tiles/town/tile_0002.png" id="t_flower"]
 [ext_resource type="Texture2D" path="res://assets/imported/tiles/town/tile_0083.png" id="t_sign"]
 [ext_resource type="Texture2D" path="res://assets/imported/tiles/town/tile_0106.png" id="t_stump"]
+[ext_resource type="PackedScene" uid="uid://villagr0miomundo" path="res://src/characters/Villager.tscn" id="t_villager"]
 
 [sub_resource type="RectangleShape2D" id="RectShape_prop"]
 size = Vector2(16, 16)
@@ -128,6 +129,9 @@ shape = SubResource("RectShape_prop")
 position = Vector2(8, 8)
 
 [node name="Kid" parent="." instance=ExtResource("2_kid")]
+
+[node name="Villager" parent="." instance=ExtResource("t_villager")]
+home_cell = Vector2i(10, 5)
 
 [node name="ExitToMap" type="Area2D" parent="."]
 position = Vector2(32, 270)

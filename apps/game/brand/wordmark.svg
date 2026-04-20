@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 140" width="600" height="140">
+  <defs>
+    <linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe066"/>
+      <stop offset="0.6" stop-color="#ff9740"/>
+      <stop offset="1" stop-color="#e74c3c"/>
+    </linearGradient>
+  </defs>
+  <g font-family="Georgia, 'Comic Sans MS', sans-serif" font-weight="700" font-size="96" text-anchor="middle" dominant-baseline="central">
+    <text x="302" y="76" fill="#0c2c1c" transform="translate(0,2)">MioMundo</text>
+    <text x="300" y="74" fill="url(#sunset)">MioMundo</text>
+  </g>
+  <circle cx="64"  cy="70" r="26" fill="#fff6a6" stroke="#0c2c1c" stroke-width="4"/>
+  <circle cx="536" cy="70" r="26" fill="#a6dfff" stroke="#0c2c1c" stroke-width="4"/>
+</svg>

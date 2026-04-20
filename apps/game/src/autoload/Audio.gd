@@ -56,6 +56,24 @@ func play_interact() -> void:
 	play_sfx(SFX_INTERACT)
 
 
+func play_interact_pitched(pitch: float) -> void:
+	play_sfx_pitched(SFX_INTERACT, pitch)
+
+
+func play_sfx_pitched(stream: AudioStream, pitch: float) -> void:
+	if stream == null:
+		return
+	for p in _sfx_pool:
+		if not p.playing:
+			p.stream = stream
+			p.pitch_scale = pitch
+			p.play()
+			return
+	_sfx_pool[0].stream = stream
+	_sfx_pool[0].pitch_scale = pitch
+	_sfx_pool[0].play()
+
+
 func play_enter() -> void:
 	play_sfx(SFX_ENTER)
 
@@ -89,6 +107,8 @@ func bed_for_scene(scene_key: String) -> AudioStream:
 		"map":
 			return BED_MAP
 		"casa":
+			return BED_CASA
+		"casa_bedroom":
 			return BED_CASA
 		"pueblo":
 			return BED_PUEBLO
