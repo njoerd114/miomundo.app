@@ -1,0 +1,18 @@
+version: '3'
+
+tasks:
+  dev:all:
+    desc: "Run all backend services locally in parallel"
+    deps: [dev:sync, dev:story, dev:licensing]
+
+  dev:sync:
+    dir: ./sync-api
+    cmds: ['uv run uvicorn app.main:app --reload --port 7001']
+
+  dev:story:
+    dir: ./story-export
+    cmds: ['uv run uvicorn app.main:app --reload --port 7002']
+
+  dev:licensing:
+    dir: ./licensing
+    cmds: ['uv run uvicorn app.main:app --reload --port 7003']

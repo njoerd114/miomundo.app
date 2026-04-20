@@ -1,0 +1,11 @@
+[project]
+name = "miomundo-licensing"
+version = "0.0.0"
+description = "Institutional licensing: per-seat activations for schools, libraries, therapist offices."
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.29",
+  "pydantic>=2.6",
+  "sqlmodel>=0.0.14",
+]

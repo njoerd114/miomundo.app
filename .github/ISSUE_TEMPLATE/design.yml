@@ -1,0 +1,35 @@
+name: Design proposal
+description: Propose a new mechanic, object, character, world, or system.
+labels: [design, triage]
+body:
+  - type: textarea
+    id: intent
+    attributes:
+      label: What do you want a child to be able to do?
+      description: Describe the player experience, not the implementation. If you can't explain it without using the words "goal", "reward", "level", or "unlock", reconsider.
+    validations: { required: true }
+  - type: textarea
+    id: pillars
+    attributes:
+      label: Which design pillars does this honor? Are any at risk?
+      description: See docs/design/pillars/*
+    validations: { required: true }
+  - type: textarea
+    id: accessibility
+    attributes:
+      label: Accessibility implications
+      description: Reduced motion, switch control, colorblind, pre-readers, hearing impairment.
+    validations: { required: true }
+  - type: textarea
+    id: content_cost
+    attributes:
+      label: Approximate content / engineering cost
+  - type: checkboxes
+    id: gates
+    attributes:
+      label: Kid-safety gates
+      options:
+        - label: No dark patterns (timers, streaks, FOMO, gated content, currencies).
+        - label: No third-party SDKs required.
+        - label: Works fully offline.
+        - label: No text required in gameplay UI.

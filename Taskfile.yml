@@ -1,0 +1,134 @@
+# -----------------------------------------------------------------------------
+# MioMundo — root Taskfile (orchestrates polyglot monorepo)
+# Install Task: https://taskfile.dev
+# Run: `task --list` to see all tasks
+# -----------------------------------------------------------------------------
+version: '3'
+
+vars:
+  GODOT: '{{.GODOT | default "godot4"}}'
+  GAME_PROJECT: './apps/game'
+
+includes:
+  game: ./apps/game/Taskfile.yml
+  pipeline: ./pipeline/Taskfile.yml
+  services: ./services/Taskfile.yml
+  marketing: ./apps/web-marketing/Taskfile.yml
+
+tasks:
+
+  # --- Bootstrap --------------------------------------------------------------
+  bootstrap:
+    desc: "Install all toolchains and dependencies for the monorepo"
+    cmds:
+      - ./tools/scripts/bootstrap.sh
+
+  doctor:
+    desc: "Verify local dev environment (Godot version, Node, Python, Rust, LFS, etc.)"
+    cmds:
+      - ./tools/scripts/doctor.sh
+
+  # --- Content pipeline -------------------------------------------------------
+  content:import:
+    desc: "Run the full content pipeline: import raw assets into Godot-ready form"
+    cmds:
+      - task: pipeline:importers:all
+
+  content:validate:
+    desc: "Validate content for accessibility, localization, licensing"
+    cmds:
+      - task: pipeline:accessibility-lint:run
+      - task: pipeline:localization-check:run
+      - task: pipeline:content-validator:run
+
+  # --- Game -------------------------------------------------------------------
+  game:editor:
+    desc: "Open the Godot editor on the main project"
+    cmds:
+      - '{{.GODOT}} --editor --path {{.GAME_PROJECT}}'
+
+  game:run:
+    desc: "Run the game (desktop debug)"
+    cmds:
+      - '{{.GODOT}} --path {{.GAME_PROJECT}}'
+
+  game:test:
+    desc: "Run GdUnit4 tests for the game project"
+    cmds:
+      - task: game:test:all
+
+  # --- Platform builds --------------------------------------------------------
+  build:ios:
+    desc: "Build iOS IPA (requires macOS + Xcode + signing)"
+    cmds:
+      - task: game:export:ios
+
+  build:android:
+    desc: "Build Android AAB"
+    cmds:
+      - task: game:export:android
+
+  build:web:
+    desc: "Build Web (WASM) demo"
+    cmds:
+      - task: game:export:web
+
+  build:desktop:
+    desc: "Build macOS, Windows, Linux"
+    cmds:
+      - task: game:export:macos
+      - task: game:export:windows
+      - task: game:export:linux
+
+  build:all:
+    desc: "Build every platform. Requires the full release workstation."
+    cmds:
+      - task: build:ios
+      - task: build:android
+      - task: build:web
+      - task: build:desktop
+
+  # --- Quality ---------------------------------------------------------------
+  lint:
+    desc: "Run all linters across all languages"
+    cmds:
+      - ./tools/scripts/lint-all.sh
+
+  a11y:audit:
+    desc: "Run automated accessibility audit on exported builds"
+    cmds:
+      - task: pipeline:accessibility-lint:full
+
+  playtest:report:
+    desc: "Compile the latest playtest session into a review-ready PDF"
+    cmds:
+      - python tools/scripts/playtest_report.py
+
+  # --- Release ---------------------------------------------------------------
+  release:dryrun:
+    desc: "Simulate a release (builds + store metadata validation, no upload)"
+    cmds:
+      - task: build:all
+      - ./tools/release/validate-store-metadata.sh
+
+  release:
+    desc: "PROD release. Do not run locally. Triggered by tag push."
+    cmds:
+      - echo "Use GitHub Actions release workflow (tag: v*.*.*)"
+      - exit 1
+
+  # --- Dev servers ----------------------------------------------------------
+  dev:marketing:
+    desc: "Run the marketing site locally"
+    cmds:
+      - task: marketing:dev
+
+  dev:schools:
+    desc: "Run the schools portal locally"
+    cmds:
+      - cd apps/schools-portal && pnpm dev
+
+  dev:services:
+    desc: "Run all optional backend services locally (sync, story-export, licensing)"
+    cmds:
+      - task: services:dev:all

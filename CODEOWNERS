@@ -1,0 +1,38 @@
+# -----------------------------------------------------------------------------
+# CODEOWNERS — required reviewers by path.
+# Owners are GitHub teams. Personal handles are discouraged.
+# -----------------------------------------------------------------------------
+
+# Defaults
+*                                   @miomundo/core
+
+# Engine + gameplay
+/apps/game/                         @miomundo/engine
+/packages/core-gd/                  @miomundo/engine
+/packages/ui-kit-gd/                @miomundo/engine @miomundo/design
+
+# Content (art, audio, worlds, characters)
+/content/                           @miomundo/content @miomundo/art-director
+
+# Localization
+/packages/localization/             @miomundo/localization
+/pipeline/localization-check/       @miomundo/localization
+
+# Accessibility — explicit owner, review required
+/packages/accessibility/            @miomundo/accessibility
+/pipeline/accessibility-lint/       @miomundo/accessibility
+/qa/a11y-audits/                    @miomundo/accessibility
+
+# Privacy / kid-safety
+/infra/privacy/                     @miomundo/privacy @miomundo/legal
+/apps/parent-gate/                  @miomundo/privacy @miomundo/legal
+/services/                          @miomundo/backend @miomundo/privacy
+
+# Release + store
+/infra/store-assets/                @miomundo/release @miomundo/marketing
+/tools/release/                     @miomundo/release
+/.github/workflows/                 @miomundo/release @miomundo/infra
+
+# Docs — editable, but design pillars are load-bearing
+/docs/design/pillars/               @miomundo/design @miomundo/studio-head
+/docs/adr/                          @miomundo/core @miomundo/studio-head

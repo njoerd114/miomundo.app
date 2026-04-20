@@ -1,0 +1,30 @@
+; Godot 4 project file — placeholder. Regenerate via `godot4 --editor --path .`
+; when the team initializes the actual project.
+
+config_version=5
+
+[application]
+config/name="MioMundo"
+config/version="0.0.0"
+run/main_scene="res://src/boot/Boot.tscn"
+config/features=PackedStringArray("4.3", "Forward Plus")
+config/icon="res://brand/icon.svg"
+
+[autoload]
+Save="*res://src/autoload/Save.gd"
+Audio="*res://src/autoload/Audio.gd"
+Input="*res://src/autoload/InputRouter.gd"
+A11y="*res://src/autoload/Accessibility.gd"
+I18n="*res://src/autoload/I18n.gd"
+World="*res://src/autoload/World.gd"
+
+[display]
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+
+[internationalization]
+locale/fallback="und"
+locale/test=""

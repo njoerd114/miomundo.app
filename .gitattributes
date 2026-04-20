@@ -1,0 +1,71 @@
+# Line endings
+* text=auto eol=lf
+*.bat  text eol=crlf
+*.ps1  text eol=crlf
+
+# GDScript / shaders / config — always text
+*.gd       text
+*.gdshader text
+*.tres     text
+*.tscn     text
+*.import   text
+*.cfg      text
+
+# -----------------------------------------------------------------------------
+# Git LFS — content authoring sources and large binaries
+# Install: git lfs install
+# -----------------------------------------------------------------------------
+
+# Raster / vector art
+*.psd   filter=lfs diff=lfs merge=lfs -text
+*.psb   filter=lfs diff=lfs merge=lfs -text
+*.ai    filter=lfs diff=lfs merge=lfs -text
+*.xd    filter=lfs diff=lfs merge=lfs -text
+*.fig   filter=lfs diff=lfs merge=lfs -text
+*.kra   filter=lfs diff=lfs merge=lfs -text
+*.sketch filter=lfs diff=lfs merge=lfs -text
+
+# Delivered PNG/WEBP/etc — ship via LFS to avoid repo bloat
+*.png   filter=lfs diff=lfs merge=lfs -text
+*.webp  filter=lfs diff=lfs merge=lfs -text
+*.tiff  filter=lfs diff=lfs merge=lfs -text
+*.exr   filter=lfs diff=lfs merge=lfs -text
+
+# SVG stays as text — diffable and small
+*.svg   text
+
+# Spine / Rive / Lottie
+*.spine filter=lfs diff=lfs merge=lfs -text
+*.riv   filter=lfs diff=lfs merge=lfs -text
+*.rev   filter=lfs diff=lfs merge=lfs -text
+*.json  -text
+# (Rive/Lottie JSON remain text-diffable by default; change case by case.)
+
+# Audio
+*.wav   filter=lfs diff=lfs merge=lfs -text
+*.ogg   filter=lfs diff=lfs merge=lfs -text
+*.mp3   filter=lfs diff=lfs merge=lfs -text
+*.flac  filter=lfs diff=lfs merge=lfs -text
+*.aiff  filter=lfs diff=lfs merge=lfs -text
+
+# Video (trailers, playtest recordings)
+*.mp4   filter=lfs diff=lfs merge=lfs -text
+*.mov   filter=lfs diff=lfs merge=lfs -text
+
+# 3D (rare — Portales may use)
+*.glb   filter=lfs diff=lfs merge=lfs -text
+*.fbx   filter=lfs diff=lfs merge=lfs -text
+
+# Fonts
+*.otf   filter=lfs diff=lfs merge=lfs -text
+*.ttf   filter=lfs diff=lfs merge=lfs -text
+*.woff2 filter=lfs diff=lfs merge=lfs -text
+
+# Archives
+*.zip   filter=lfs diff=lfs merge=lfs -text
+*.tar.gz filter=lfs diff=lfs merge=lfs -text
+
+# Platform store deliverables
+*.ipa   filter=lfs diff=lfs merge=lfs -text
+*.aab   filter=lfs diff=lfs merge=lfs -text
+*.apk   filter=lfs diff=lfs merge=lfs -text

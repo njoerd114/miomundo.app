@@ -1,0 +1,35 @@
+version: '3'
+
+vars:
+  GODOT: '{{.GODOT | default "godot4"}}'
+  OUT: './builds'
+
+tasks:
+  editor:
+    cmds: ['{{.GODOT}} --editor --path .']
+
+  run:
+    cmds: ['{{.GODOT}} --path .']
+
+  test:all:
+    desc: "Run GdUnit4 test suite"
+    cmds:
+      - '{{.GODOT}} --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd -a run -c'
+
+  export:ios:
+    cmds: ['{{.GODOT}} --headless --path . --export-release "iOS" "{{.OUT}}/ios/MioMundo.ipa"']
+
+  export:android:
+    cmds: ['{{.GODOT}} --headless --path . --export-release "Android" "{{.OUT}}/android/MioMundo.aab"']
+
+  export:web:
+    cmds: ['{{.GODOT}} --headless --path . --export-release "Web" "{{.OUT}}/web/index.html"']
+
+  export:macos:
+    cmds: ['{{.GODOT}} --headless --path . --export-release "macOS" "{{.OUT}}/macos/MioMundo.app"']
+
+  export:windows:
+    cmds: ['{{.GODOT}} --headless --path . --export-release "Windows" "{{.OUT}}/windows/MioMundo.exe"']
+
+  export:linux:
+    cmds: ['{{.GODOT}} --headless --path . --export-release "Linux" "{{.OUT}}/linux/MioMundo"']

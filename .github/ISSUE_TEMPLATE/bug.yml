@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in MioMundo is broken for a user.
+labels: [bug, triage]
+body:
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      placeholder: iOS 17 iPad, Android 14 tablet, macOS 14, Web Chrome, Switch, etc.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes: { label: MioMundo version (Settings → About) }
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Be specific. Include screenshots / screen recordings if relevant. No child faces in media please.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes: { label: Expected behavior }
+  - type: textarea
+    id: actual
+    attributes: { label: Actual behavior }
+    validations:
+      required: true
+  - type: checkboxes
+    id: kid_safety
+    attributes:
+      label: Kid-safety impact
+      options:
+        - label: This bug could cause a child to be exposed to unintended content, leave the app unexpectedly, or encounter anything upsetting.
+        - label: This bug could cause data loss of a child's world/saves.

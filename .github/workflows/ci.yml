@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (all languages)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false # don't pull LFS for lint pass
+      - uses: arduino/setup-task@v2
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: dtolnay/rust-toolchain@stable
+      - run: task lint
+
+  content-validate:
+    name: Content validation (a11y, locale, license)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: arduino/setup-task@v2
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: task content:validate
+
+  game-test:
+    name: Game unit tests (GdUnit4)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: '4.3.0'
+      - run: task game:test
+
+  build-smoke:
+    name: Export smoke-build (Web)
+    runs-on: ubuntu-latest
+    needs: [lint, content-validate, game-test]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: '4.3.0'
+      - run: task build:web

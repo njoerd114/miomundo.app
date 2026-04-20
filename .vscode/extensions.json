@@ -1,0 +1,13 @@
+{
+  "recommendations": [
+    "geequlim.godot-tools",
+    "neikeq.godot-csharp-vscode",
+    "biomejs.biome",
+    "charliermarsh.ruff",
+    "rust-lang.rust-analyzer",
+    "tamasfe.even-better-toml",
+    "EditorConfig.EditorConfig",
+    "redhat.vscode-yaml",
+    "task.vscode-task"
+  ]
+}

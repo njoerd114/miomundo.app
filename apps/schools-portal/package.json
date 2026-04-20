@@ -1,0 +1,14 @@
+{
+  "name": "@miomundo/schools-portal",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Institutional licensing portal: per-seat licenses for classrooms, libraries, therapists.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "biome check ."
+  },
+  "engines": { "node": ">=20" },
+  "packageManager": "pnpm@9"
+}

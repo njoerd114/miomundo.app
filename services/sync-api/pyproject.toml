@@ -1,0 +1,19 @@
+[project]
+name = "miomundo-sync-api"
+version = "0.0.0"
+description = "Optional save-sync service. Stores opaque encrypted blobs. No PII. No child data."
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.29",
+  "pydantic>=2.6",
+  "cryptography>=42",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pytest.ini_options]
+addopts = "-ra -q"
+testpaths = ["tests"]

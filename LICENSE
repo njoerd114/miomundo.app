@@ -1,0 +1,22 @@
+MioMundo — License
+
+The MioMundo game, its source code, art, audio, and content are
+© 2026 MioMundo Studios. All rights reserved.
+
+This repository is NOT open source. It is made available for the sole purpose
+of internal development, auditors, platform compliance reviewers, and
+contracted collaborators under NDA.
+
+Tooling-only directories may be individually licensed under permissive
+open-source terms. See each directory's LICENSE file (where present)
+for specifics:
+
+  tools/             — MIT (individual tools may publish separately)
+  pipeline/          — MIT (may publish separately)
+  packages/save-format — MIT (spec published for archival/interop)
+
+All other directories: All rights reserved.
+
+If you are a parent, educator, or researcher wishing to inspect MioMundo's
+privacy or accessibility implementation, please open an Issue with the label
+"transparency-request".

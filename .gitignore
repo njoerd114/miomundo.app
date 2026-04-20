@@ -1,0 +1,138 @@
+# -----------------------------------------------------------------------------
+# MioMundo — monorepo .gitignore
+# Polyglot: Godot (GDScript + C#) / Rust / TypeScript / Python / Swift / Kotlin
+# -----------------------------------------------------------------------------
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.AppleDouble
+.LSOverride
+
+# Editors / IDEs
+.idea/
+.vs/
+*.sublime-*
+*.code-workspace
+!.vscode/extensions.json
+!.vscode/settings.shared.json
+!.vscode/tasks.json
+
+# Secrets / environments
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.mobileprovision
+*.keystore
+keystore.properties
+google-services.json
+GoogleService-Info.plist
+fastlane/.env*
+
+# -----------------------------------------------------------------------------
+# Godot (primary engine)
+# -----------------------------------------------------------------------------
+.godot/
+.import/
+export_presets.cfg
+export.cfg
+mono_crash.*.json
+*.translation
+*.mono/
+
+# Godot export artifacts
+apps/game/export/
+apps/game/builds/
+apps/game-*/builds/
+
+# -----------------------------------------------------------------------------
+# Node / TypeScript (marketing site, schools portal, parent gate, tooling)
+# -----------------------------------------------------------------------------
+node_modules/
+.pnpm-store/
+.next/
+.turbo/
+dist/
+build/
+.cache/
+coverage/
+*.tsbuildinfo
+.eslintcache
+
+# -----------------------------------------------------------------------------
+# Python (services, pipeline, importers)
+# -----------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.tox/
+htmlcov/
+
+# -----------------------------------------------------------------------------
+# Rust (performance-critical pipeline tools, atlas packer)
+# -----------------------------------------------------------------------------
+target/
+**/*.rs.bk
+Cargo.lock.bak
+
+# -----------------------------------------------------------------------------
+# Platform wrappers
+# -----------------------------------------------------------------------------
+# iOS / tvOS
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+Pods/
+*.ipa
+
+# Android
+.gradle/
+local.properties
+captures/
+*.apk
+*.aab
+*.jks
+
+# Switch (if present — keep SDK out of git)
+apps/game-switch/sdk/
+apps/game-switch/*.nsp
+
+# -----------------------------------------------------------------------------
+# Content pipeline — large binary source of truth lives in git-lfs
+# -----------------------------------------------------------------------------
+# Raw authoring files (stored via LFS — see .gitattributes)
+# Derived assets (imported by Godot) are ignored; re-derived on build.
+content/**/_derived/
+content/**/.tmp/
+content/**/*.log
+
+# Spine / Rive export caches
+content/spine/**/_export/
+content/rive/**/_export/
+
+# Atlas packer output
+pipeline/atlas-packer/out/
+
+# -----------------------------------------------------------------------------
+# Logs / reports / local scratch
+# -----------------------------------------------------------------------------
+*.log
+logs/
+.scratch/
+qa/a11y-audits/reports/local/
+qa/playtest-protocols/recordings/
+
+# Local CI caches
+.task/

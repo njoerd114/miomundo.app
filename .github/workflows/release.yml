@@ -1,0 +1,23 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        platform: [ios, android, macos, windows, linux, web]
+    runs-on: ${{ contains(fromJSON('["ios","macos","tvos"]'), matrix.platform) && 'macos-14' || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - uses: chickensoft-games/setup-godot@v2
+        with: { version: '4.3.0' }
+      - run: task build:${{ matrix.platform }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: miomundo-${{ matrix.platform }}
+          path: apps/game/builds/${{ matrix.platform }}
+          retention-days: 30

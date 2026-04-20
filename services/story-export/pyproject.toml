@@ -1,0 +1,12 @@
+[project]
+name = "miomundo-story-export"
+version = "0.0.0"
+description = "Optional server-side renderer for the Story Studio: gameplay recording -> MP4/PDF storybook. Opt-in only."
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.29",
+  "pydantic>=2.6",
+  "ffmpeg-python>=0.2",
+  "reportlab>=4.1",
+]
