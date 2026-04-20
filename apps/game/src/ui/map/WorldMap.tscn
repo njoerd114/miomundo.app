@@ -12,13 +12,13 @@ script = ExtResource("1_script")
 offset_right = 960.0
 offset_bottom = 540.0
 color = Color(0.52, 0.76, 0.45, 1)
+mouse_filter = 2
 
 [node name="Tiles" type="Node2D" parent="."]
 
 [node name="Hotspots" type="Node2D" parent="."]
 
 [node name="Casa" type="Area2D" parent="Hotspots"]
-collision_layer = 0
 collision_mask = 0
 input_pickable = true
 
@@ -26,7 +26,6 @@ input_pickable = true
 shape = SubResource("RectShape_hotspot")
 
 [node name="Pueblo" type="Area2D" parent="Hotspots"]
-collision_layer = 0
 collision_mask = 0
 input_pickable = true
 

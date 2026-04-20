@@ -3,10 +3,37 @@ extends Node
 
 func _ready() -> void:
 	print("[play] interaction probe start")
-	await get_tree().create_timer(0.6).timeout
+	World.call_deferred("go_map")
+	var deadline := Time.get_ticks_msec() + 4000
+	while Time.get_ticks_msec() < deadline:
+		var cur: Node = get_tree().current_scene
+		if cur and cur.name == "WorldMap":
+			break
+		await get_tree().process_frame
 
-	World.go_casa()
-	await get_tree().create_timer(0.6).timeout
+	var map_scene := get_tree().current_scene
+	if map_scene and map_scene.name == "WorldMap":
+		var casa_hotspot: Area2D = map_scene.get_node_or_null("Hotspots/Casa")
+		if casa_hotspot:
+			print("[play] TAP map hotspot 'Casa' via real input (regression guard for ColorRect-blocks-Area2D bug)")
+			_simulate_mouse_click_on(casa_hotspot)
+			await get_tree().create_timer(0.6).timeout
+			var now_scene: Node = get_tree().current_scene
+			var now_name: String = now_scene.name if now_scene else "<null>"
+			if now_name != "Casa":
+				push_error("[play] MAP HOTSPOT FAILED: tap on Casa hotspot did not reach Casa scene (current=%s). Likely Control node blocking Area2D input." % now_name)
+				get_tree().quit(4)
+				return
+			print("[play]   ✓ map hotspot reached Casa via real click")
+		else:
+			push_error("[play] map has no Casa hotspot")
+			get_tree().quit(5)
+			return
+	else:
+		push_error("[play] timed out waiting for WorldMap scene")
+		get_tree().quit(6)
+		return
+
 	await RenderingServer.frame_post_draw
 
 	var casa := get_tree().current_scene
@@ -176,7 +203,7 @@ func _simulate_mouse_click_on(area: Area2D) -> void:
 	vp.push_input(up)
 
 
-func _snap_for_diff(label: String, _scene: Node) -> void:
+func _snap_for_diff(label: String, _scene: Variant = null) -> void:
 	var img := get_viewport().get_texture().get_image()
 	var p := "/tmp/mio-shots/qa-%s.png" % label
 	img.save_png(p)
