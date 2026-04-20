@@ -54,6 +54,7 @@ const _VERB_STYLES := {
 }
 
 var _verb_cursor: int = 0
+var _tap_count: int = 0
 var _idle_tween: Tween
 var _active_tween: Tween
 var _state_toggles: Dictionary = {}
@@ -92,6 +93,8 @@ func _cycle_verb(_actor: Node) -> void:
 	if verbs.is_empty():
 		return
 	var verb := verbs[_verb_cursor]
+	var was_first_tap := _tap_count == 0
+	_tap_count += 1
 	_verb_cursor = (_verb_cursor + 1) % verbs.size()
 	Save.mark_interacted(String(object_id))
 	print("[Interactable] %s → verb=%s" % [String(object_id), String(verb)])
@@ -106,12 +109,12 @@ func _cycle_verb(_actor: Node) -> void:
 	_apply_persist(style.get("persist", ""), verb)
 
 	if show_progress:
-		_update_progress_pips()
+		_update_progress_pips(was_first_tap)
 
 	interacted.emit(verb, self)
 
 
-func _update_progress_pips() -> void:
+func _update_progress_pips(pulse_for_attention: bool) -> void:
 	var parent := get_parent() as Node2D
 	if parent == null:
 		return
@@ -121,11 +124,11 @@ func _update_progress_pips() -> void:
 	var pips := _PipStrip.new()
 	pips.name = "_progress_pips"
 	pips.total = verbs.size()
-	pips.filled = _verb_cursor
+	pips.filled = min(_tap_count, verbs.size())
 	pips.position = Vector2(0, -6)
 	pips.z_index = 10
 	parent.add_child(pips)
-	if _verb_cursor == 0:
+	if pulse_for_attention:
 		var tw := create_tween()
 		tw.tween_property(pips, "modulate:a", 1.0, 0.3)
 		tw.tween_property(pips, "modulate:a", 0.4, 0.3)

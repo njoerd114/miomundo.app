@@ -24,10 +24,10 @@ trap 'rm -f "$LOG"' EXIT
 "$GODOT_BIN" "${ARGS[@]}" >"$LOG" 2>&1 &
 PID=$!
 
-# Wait for the probe to emit READY_FOR_EXIT, then SIGTERM cleanly (window close path).
-# This avoids the ObjectDB-leak warning Godot emits when we self-quit with active audio streams.
+READY=0
 for _ in $(seq 1 300); do
 	if grep -q "READY_FOR_EXIT" "$LOG" 2>/dev/null; then
+		READY=1
 		break
 	fi
 	sleep 0.1
@@ -44,8 +44,41 @@ if kill -0 "$PID" 2>/dev/null; then
 	done
 	kill -KILL "$PID" 2>/dev/null || true
 fi
-wait "$PID" 2>/dev/null || true
+set +e
+wait "$PID"
+GODOT_EXIT=$?
+set -e
 
-# Filter harmless terminate-before-full-cleanup warnings from output.
-# ObjectDB instance leaks on forced quit are Godot-internal and not user-facing.
-grep -vE '^(WARNING: ObjectDB instances leaked|ERROR: [0-9]+ resources? still in use)' "$LOG"
+# Expected exit codes:
+#   - 0: clean self-quit by probe (old behaviour, still honored)
+#   - 143 (128+15): SIGTERMed by us after READY_FOR_EXIT — normal path
+#   - Anything else: real failure, propagate
+EXIT_CODE=0
+if [ "$READY" = "1" ]; then
+	case "$GODOT_EXIT" in
+		0|143) EXIT_CODE=0 ;;
+		*)     EXIT_CODE=$GODOT_EXIT ;;
+	esac
+else
+	EXIT_CODE="${GODOT_EXIT:-1}"
+	if [ "$EXIT_CODE" = "0" ]; then
+		EXIT_CODE=2
+	fi
+fi
+
+# Genuine script errors or failed assertions ALWAYS fail the run, even if
+# Godot exited 0 or got SIGTERMed cleanly after the probe crashed.
+if grep -qE "SCRIPT ERROR|Failed to load script|ERROR: Parse Error|ERROR: Compile Error" "$LOG"; then
+	EXIT_CODE=3
+fi
+
+# Godot's internal cleanup-order bug emits these after forced quit even when
+# no real leak exists; they are cosmetic and do not reflect probe success.
+cat "$LOG" | grep -vE '^(WARNING: ObjectDB instances leaked|ERROR: [0-9]+ resources? still in use)'
+
+if [ "$EXIT_CODE" != "0" ]; then
+	echo ""
+	echo "run-probe.sh: probe failed (exit=$EXIT_CODE, ready=$READY, godot_exit=$GODOT_EXIT)" >&2
+fi
+
+exit "$EXIT_CODE"

@@ -28,7 +28,7 @@ func save_async() -> void:
 
 
 func _save_now() -> void:
-	var err: int = MioSaveFormatScript.write(SAVE_PATH, data, 1)
+	var err: int = MioSaveFormatScript.write(SAVE_PATH, data, {}, 1)
 	if err != 0:
 		push_warning("Save: write failed, code=%d path=%s" % [err, SAVE_PATH])
 

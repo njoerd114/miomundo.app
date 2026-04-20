@@ -6,6 +6,10 @@ const HEADER_SIZE := 64
 const FORMAT_VERSION := 1
 const READER_MAX_VERSION := 1
 
+const ENTRY_MANIFEST := "manifest.json"
+const ENTRY_WORLD := "world.json"
+const ENTRY_INVENTORY := "inventory.json"
+
 enum Err {
 	OK,
 	NOT_A_MIO_FILE,
@@ -13,13 +17,26 @@ enum Err {
 	CORRUPT_HEADER,
 	CORRUPT_PAYLOAD,
 	CRC_MISMATCH,
+	WRITE_FAILED,
 }
 
 
-static func write(path: String, world_data: Dictionary, content_pack_version: int = 1) -> int:
+static func write(path: String, world_data: Dictionary, inventory_data: Dictionary = {}, content_pack_version: int = 1) -> int:
 	var now := int(Time.get_unix_time_from_system())
-	var payload_bytes := _encode_payload(world_data)
-	var crc := _crc32(payload_bytes)
+
+	var manifest: Dictionary = {
+		"format_version": FORMAT_VERSION,
+		"content_pack_version": content_pack_version,
+		"created_utc": now,
+		"modified_utc": now,
+		"entries": [ENTRY_MANIFEST, ENTRY_WORLD, ENTRY_INVENTORY],
+	}
+	var archive_bytes := _build_archive({
+		ENTRY_MANIFEST: _encode_entry(manifest),
+		ENTRY_WORLD: _encode_entry(world_data),
+		ENTRY_INVENTORY: _encode_entry(inventory_data),
+	})
+	var crc := _crc32(archive_bytes)
 
 	var header := PackedByteArray()
 	header.resize(HEADER_SIZE)
@@ -34,9 +51,9 @@ static func write(path: String, world_data: Dictionary, content_pack_version: in
 
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
-		return Err.CORRUPT_PAYLOAD
+		return Err.WRITE_FAILED
 	f.store_buffer(header)
-	f.store_buffer(payload_bytes)
+	f.store_buffer(archive_bytes)
 	return Err.OK
 
 
@@ -48,7 +65,9 @@ static func read(path: String) -> Dictionary:
 		"content_pack_version": 0,
 		"created_utc": 0,
 		"modified_utc": 0,
+		"manifest": {},
 		"world": {},
+		"inventory": {},
 	}
 	if not FileAccess.file_exists(path):
 		result.error = Err.NOT_A_MIO_FILE
@@ -76,34 +95,82 @@ static func read(path: String) -> Dictionary:
 	result.content_pack_version = _get_u32_le(all_bytes, 24)
 	var stored_crc := _get_u32_le(all_bytes, 28)
 
-	var payload_bytes := all_bytes.slice(HEADER_SIZE)
-	var actual_crc := _crc32(payload_bytes)
+	var archive_bytes := all_bytes.slice(HEADER_SIZE)
+	var actual_crc := _crc32(archive_bytes)
 	if stored_crc != actual_crc:
 		result.error = Err.CRC_MISMATCH
 		return result
 
-	var world: Variant = _decode_payload(payload_bytes)
-	if world == null:
+	var entries_variant: Variant = _parse_archive(archive_bytes)
+	if entries_variant == null or typeof(entries_variant) != TYPE_DICTIONARY:
 		result.error = Err.CORRUPT_PAYLOAD
 		return result
-	result.world = world
+	var entries: Dictionary = entries_variant
+	result.manifest = _decode_entry(entries.get(ENTRY_MANIFEST, PackedByteArray()))
+	result.world = _decode_entry(entries.get(ENTRY_WORLD, PackedByteArray()))
+	result.inventory = _decode_entry(entries.get(ENTRY_INVENTORY, PackedByteArray()))
 	result.ok = true
 	return result
 
 
-static func _encode_payload(data: Dictionary) -> PackedByteArray:
+static func _encode_entry(data: Dictionary) -> PackedByteArray:
 	var json := JSON.stringify(data)
 	return json.to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP)
 
 
-static func _decode_payload(payload: PackedByteArray) -> Variant:
-	var raw := payload.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
+static func _decode_entry(gz_bytes: PackedByteArray) -> Dictionary:
+	if gz_bytes.is_empty():
+		return {}
+	var raw := gz_bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
 	if raw.is_empty():
-		return null
+		return {}
 	var parsed: Variant = JSON.parse_string(raw.get_string_from_utf8())
 	if typeof(parsed) != TYPE_DICTIONARY:
-		return null
+		return {}
 	return parsed
+
+
+static func _build_archive(entries: Dictionary) -> PackedByteArray:
+	var buf := PackedByteArray()
+	var names: Array = entries.keys()
+	names.sort()
+	_append_u32_le(buf, names.size())
+	for n: String in names:
+		var name_bytes := n.to_utf8_buffer()
+		_append_u16_le(buf, name_bytes.size())
+		buf.append_array(name_bytes)
+		var payload: PackedByteArray = entries[n]
+		_append_u32_le(buf, payload.size())
+		buf.append_array(payload)
+	return buf
+
+
+static func _parse_archive(buf: PackedByteArray) -> Variant:
+	if buf.size() < 4:
+		return null
+	var out: Dictionary = {}
+	var offset := 0
+	var count := _get_u32_le(buf, offset)
+	offset += 4
+	for _i in count:
+		if offset + 2 > buf.size():
+			return null
+		var name_len := _get_u16_le(buf, offset)
+		offset += 2
+		if offset + name_len > buf.size():
+			return null
+		var name_bytes := buf.slice(offset, offset + name_len)
+		offset += name_len
+		var name := name_bytes.get_string_from_utf8()
+		if offset + 4 > buf.size():
+			return null
+		var payload_len := _get_u32_le(buf, offset)
+		offset += 4
+		if offset + payload_len > buf.size():
+			return null
+		out[name] = buf.slice(offset, offset + payload_len)
+		offset += payload_len
+	return out
 
 
 static func _put_u16_le(buf: PackedByteArray, offset: int, v: int) -> void:
@@ -121,6 +188,18 @@ static func _put_u32_le(buf: PackedByteArray, offset: int, v: int) -> void:
 static func _put_i64_le(buf: PackedByteArray, offset: int, v: int) -> void:
 	for i in 8:
 		buf[offset + i] = (v >> (i * 8)) & 0xFF
+
+
+static func _append_u16_le(buf: PackedByteArray, v: int) -> void:
+	buf.append(v & 0xFF)
+	buf.append((v >> 8) & 0xFF)
+
+
+static func _append_u32_le(buf: PackedByteArray, v: int) -> void:
+	buf.append(v & 0xFF)
+	buf.append((v >> 8) & 0xFF)
+	buf.append((v >> 16) & 0xFF)
+	buf.append((v >> 24) & 0xFF)
 
 
 static func _get_u16_le(buf: PackedByteArray, offset: int) -> int:
