@@ -93,8 +93,11 @@ func _ready() -> void:
 		get_tree().quit(20)
 		return
 
+	await RenderingServer.frame_post_draw
+	_save_viewport_png("pgate-05-challenge-modal")
+
 	var challenge: Dictionary = modal._challenge
-	print("[pgate] challenge: %d %s %d = ?  answer=%d" % [challenge.a, challenge.op_glyph, challenge.b, challenge.answer])
+	print("[pgate] challenge: %s = ?  answer=%d" % [String(challenge.display), int(challenge.answer)])
 
 	var choices: HBoxContainer = modal.get_node("Overlay/Card/Choices")
 	var correct_btn: Button = null
@@ -135,7 +138,7 @@ func _ready() -> void:
 		if child is Button and int(child.text) == int(challenge.answer):
 			correct_btn = child
 			break
-	print("[pgate] new challenge: %d %s %d = ? answer=%d — tapping correct" % [challenge.a, challenge.op_glyph, challenge.b, challenge.answer])
+	print("[pgate] new challenge: %s = ? answer=%d — tapping correct" % [String(challenge.display), int(challenge.answer)])
 	correct_btn.emit_signal("pressed")
 	await get_tree().create_timer(0.6).timeout
 

@@ -7,10 +7,7 @@ const _ParentGate: Script = preload("res://src/systems/parent-gate/ParentGate.gd
 
 @onready var _root: Control = $Overlay
 @onready var _card: Panel = $Overlay/Card
-@onready var _digit_a: Label = $Overlay/Card/Challenge/DigitA
-@onready var _op_glyph: Label = $Overlay/Card/Challenge/OpGlyph
-@onready var _digit_b: Label = $Overlay/Card/Challenge/DigitB
-@onready var _equals: Label = $Overlay/Card/Challenge/Equals
+@onready var _expression: Label = $Overlay/Card/Expression
 @onready var _choices: HBoxContainer = $Overlay/Card/Choices
 @onready var _dismiss_btn: Button = $Overlay/Card/Dismiss
 
@@ -33,10 +30,7 @@ func _on_root_input(event: InputEvent) -> void:
 
 func _regenerate_challenge() -> void:
 	_challenge = _ParentGate.new_challenge()
-	_digit_a.text = str(_challenge.a)
-	_op_glyph.text = String(_challenge.op_glyph)
-	_digit_b.text = str(_challenge.b)
-	_equals.text = "="
+	_expression.text = "%s = ?" % String(_challenge.display)
 	var correct: int = _challenge.answer
 	var choices: Array[int] = _ParentGate.answer_choices(correct)
 	for c in _choices.get_children():
@@ -44,8 +38,8 @@ func _regenerate_challenge() -> void:
 	for v in choices:
 		var btn := Button.new()
 		btn.text = str(v)
-		btn.custom_minimum_size = Vector2(96, 96)
-		btn.add_theme_font_size_override("font_size", 40)
+		btn.custom_minimum_size = Vector2(124, 80)
+		btn.add_theme_font_size_override("font_size", 32)
 		var captured: int = v
 		btn.pressed.connect(func() -> void: _on_choice_picked(captured, btn))
 		_choices.add_child(btn)
