@@ -1,0 +1,57 @@
+extends Node
+
+
+func _ready() -> void:
+	print("[smoke] probe ready, tree root = %s" % get_tree().current_scene)
+	await get_tree().create_timer(1.2).timeout
+
+	print("[smoke] current_scene after boot = %s" % get_tree().current_scene)
+	print("[smoke] World.current_scene_key = %s" % World.current_scene_key)
+
+	World.go_casa()
+	await get_tree().create_timer(0.4).timeout
+	var casa := get_tree().current_scene
+	print("[smoke] casa scene = %s" % (casa.name if casa else "<null>"))
+	var interactables := casa.get_node_or_null("Interactables")
+	if interactables:
+		print("[smoke] casa interactables = %d" % interactables.get_child_count())
+		var total_verbs := 0
+		for child in interactables.get_children():
+			for sub in child.get_children():
+				if sub is Interactable:
+					var i := sub as Interactable
+					total_verbs += i.verbs.size()
+					print("[smoke]   %s: %d verbs: %s" % [i.object_id, i.verbs.size(), str(i.verbs)])
+		print("[smoke] casa total verbs = %d" % total_verbs)
+
+	var saw_events := 0
+	var emit_verbs: Array = []
+	var interactable_list: Array[Interactable] = []
+	for child in interactables.get_children():
+		for sub in child.get_children():
+			if sub is Interactable:
+				interactable_list.append(sub as Interactable)
+	for i in interactable_list:
+		i.interacted.connect(func(verb, _actor):
+			saw_events += 1
+			emit_verbs.append(String(verb)))
+	for i in interactable_list:
+		i._cycle_verb(i)
+	await get_tree().create_timer(0.2).timeout
+	print("[smoke] simulated %d taps, received %d signals, verbs=%s" % [interactable_list.size(), saw_events, str(emit_verbs)])
+	print("[smoke] Save.interacted_objects = %s" % str(Save.data.interacted_objects))
+
+	World.go_pueblo()
+	await get_tree().create_timer(0.4).timeout
+	var pueblo := get_tree().current_scene
+	print("[smoke] pueblo scene = %s" % (pueblo.name if pueblo else "<null>"))
+	var p_items := pueblo.get_node_or_null("Interactables")
+	if p_items:
+		print("[smoke] pueblo interactables = %d" % p_items.get_child_count())
+
+	World.go_map()
+	await get_tree().create_timer(0.4).timeout
+	print("[smoke] back to map = %s" % (get_tree().current_scene.name if get_tree().current_scene else "<null>"))
+
+	print("[smoke] DONE")
+	get_tree().quit(0)

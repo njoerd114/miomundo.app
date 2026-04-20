@@ -1,0 +1,29 @@
+extends Node2D
+
+
+func _ready() -> void:
+	var args := OS.get_cmdline_args()
+	var user_args := OS.get_cmdline_user_args()
+	if args.has("--smoke") or user_args.has("--smoke"):
+		var probe_script: Script = load("res://test/SmokeProbe.gd")
+		var probe: Node = probe_script.new()
+		probe.name = "SmokeProbe"
+		get_tree().root.call_deferred("add_child", probe)
+		return
+	if args.has("--render-probe") or user_args.has("--render-probe"):
+		var render_script: Script = load("res://test/RenderProbe.gd")
+		var rp: Node = render_script.new()
+		rp.name = "RenderProbe"
+		get_tree().root.call_deferred("add_child", rp)
+		World.call_deferred("go_map")
+		return
+
+	await get_tree().create_timer(0.6).timeout
+	var target: String = Save.data.get("last_scene", "map")
+	match target:
+		"casa":
+			World.go_casa()
+		"pueblo":
+			World.go_pueblo()
+		_:
+			World.go_map()

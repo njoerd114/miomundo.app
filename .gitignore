@@ -136,3 +136,5 @@ qa/playtest-protocols/recordings/
 
 # Local CI caches
 .task/
+.sisyphus/
+apps/game/.godot/

@@ -1,0 +1,137 @@
+[gd_scene load_steps=9 format=3 uid="uid://pblo0miomundo000"]
+
+[ext_resource type="Script" path="res://src/rooms/Room.gd" id="1_room"]
+[ext_resource type="PackedScene" uid="uid://kid0miomundo000" path="res://src/characters/Kid.tscn" id="2_kid"]
+[ext_resource type="Script" path="res://src/objects/Interactable.gd" id="3_interactable"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/town/tile_0104.png" id="t_well"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/town/tile_0005.png" id="t_bush"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/town/tile_0002.png" id="t_flower"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/town/tile_0083.png" id="t_sign"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/town/tile_0106.png" id="t_stump"]
+
+[sub_resource type="RectangleShape2D" id="RectShape_prop"]
+size = Vector2(16, 16)
+
+[sub_resource type="RectangleShape2D" id="RectShape_exit"]
+size = Vector2(64, 96)
+
+[node name="Pueblo" type="Node2D"]
+script = ExtResource("1_room")
+tile_dir = "res://assets/imported/tiles/town/"
+floor_tile = 0
+wall_tile_top = 81
+wall_tile_side = 59
+room_cols = 15
+room_rows = 9
+scene_key = &"pueblo"
+kid_spawn_cell = Vector2i(2, 4)
+
+[node name="Floor" type="Node2D" parent="."]
+
+[node name="Walls" type="Node2D" parent="."]
+
+[node name="Interactables" type="Node2D" parent="."]
+
+[node name="Well" type="Node2D" parent="Interactables"]
+position = Vector2(448, 256)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Well"]
+texture = ExtResource("t_well")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Well"]
+script = ExtResource("3_interactable")
+object_id = &"pueblo.well"
+verbs = Array[StringName]([&"draw", &"listen", &"toss"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Well/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Bush" type="Node2D" parent="Interactables"]
+position = Vector2(256, 128)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Bush"]
+texture = ExtResource("t_bush")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Bush"]
+script = ExtResource("3_interactable")
+object_id = &"pueblo.bush"
+verbs = Array[StringName]([&"rustle", &"hide", &"pick"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Bush/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Flowers" type="Node2D" parent="Interactables"]
+position = Vector2(640, 192)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Flowers"]
+texture = ExtResource("t_flower")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Flowers"]
+script = ExtResource("3_interactable")
+object_id = &"pueblo.flowers"
+verbs = Array[StringName]([&"pick", &"smell", &"plant"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Flowers/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Sign" type="Node2D" parent="Interactables"]
+position = Vector2(768, 384)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Sign"]
+texture = ExtResource("t_sign")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Sign"]
+script = ExtResource("3_interactable")
+object_id = &"pueblo.sign"
+verbs = Array[StringName]([&"read", &"tap", &"hang"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Sign/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Stump" type="Node2D" parent="Interactables"]
+position = Vector2(192, 320)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Stump"]
+texture = ExtResource("t_stump")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Stump"]
+script = ExtResource("3_interactable")
+object_id = &"pueblo.stump"
+verbs = Array[StringName]([&"sit", &"hop", &"knock"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Stump/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Kid" parent="." instance=ExtResource("2_kid")]
+
+[node name="ExitToMap" type="Area2D" parent="."]
+position = Vector2(32, 270)
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitToMap"]
+shape = SubResource("RectShape_exit")

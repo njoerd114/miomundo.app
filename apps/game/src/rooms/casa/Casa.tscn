@@ -1,0 +1,197 @@
+[gd_scene load_steps=12 format=3 uid="uid://casa0miomundo000"]
+
+[ext_resource type="Script" path="res://src/rooms/Room.gd" id="1_room"]
+[ext_resource type="PackedScene" uid="uid://kid0miomundo000" path="res://src/characters/Kid.tscn" id="2_kid"]
+[ext_resource type="Script" path="res://src/objects/Interactable.gd" id="3_interactable"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/dungeon/tile_0055.png" id="t_bed"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/dungeon/tile_0089.png" id="t_chest"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/dungeon/tile_0072.png" id="t_table"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/dungeon/tile_0073.png" id="t_stool"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/dungeon/tile_0010.png" id="t_stove"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/dungeon/tile_0129.png" id="t_torch"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/dungeon/tile_0082.png" id="t_barrel"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/dungeon/tile_0045.png" id="t_door"]
+
+[sub_resource type="RectangleShape2D" id="RectShape_prop"]
+size = Vector2(16, 16)
+
+[sub_resource type="RectangleShape2D" id="RectShape_exit"]
+size = Vector2(64, 96)
+
+[node name="Casa" type="Node2D"]
+script = ExtResource("1_room")
+tile_dir = "res://assets/imported/tiles/dungeon/"
+floor_tile = 53
+wall_tile_top = 14
+wall_tile_side = 16
+room_cols = 15
+room_rows = 9
+scene_key = &"casa"
+kid_spawn_cell = Vector2i(7, 5)
+
+[node name="Floor" type="Node2D" parent="."]
+
+[node name="Walls" type="Node2D" parent="."]
+
+[node name="Interactables" type="Node2D" parent="."]
+
+[node name="Bed" type="Node2D" parent="Interactables"]
+position = Vector2(192, 128)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Bed"]
+texture = ExtResource("t_bed")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Bed"]
+script = ExtResource("3_interactable")
+object_id = &"casa.bed"
+verbs = Array[StringName]([&"tuck", &"jump", &"hide"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Bed/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Chest" type="Node2D" parent="Interactables"]
+position = Vector2(352, 128)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Chest"]
+texture = ExtResource("t_chest")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Chest"]
+script = ExtResource("3_interactable")
+object_id = &"casa.chest"
+verbs = Array[StringName]([&"open", &"peek", &"rummage"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Chest/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Table" type="Node2D" parent="Interactables"]
+position = Vector2(512, 256)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Table"]
+texture = ExtResource("t_table")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Table"]
+script = ExtResource("3_interactable")
+object_id = &"casa.table"
+verbs = Array[StringName]([&"set", &"wipe", &"drum"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Table/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Stool" type="Node2D" parent="Interactables"]
+position = Vector2(448, 320)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Stool"]
+texture = ExtResource("t_stool")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Stool"]
+script = ExtResource("3_interactable")
+object_id = &"casa.stool"
+verbs = Array[StringName]([&"sit", &"push", &"spin"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Stool/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Stove" type="Node2D" parent="Interactables"]
+position = Vector2(192, 256)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Stove"]
+texture = ExtResource("t_stove")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Stove"]
+script = ExtResource("3_interactable")
+object_id = &"casa.stove"
+verbs = Array[StringName]([&"light", &"stir", &"warm"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Stove/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Torch" type="Node2D" parent="Interactables"]
+position = Vector2(704, 128)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Torch"]
+texture = ExtResource("t_torch")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Torch"]
+script = ExtResource("3_interactable")
+object_id = &"casa.torch"
+verbs = Array[StringName]([&"light", &"dim", &"tickle"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Torch/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Barrel" type="Node2D" parent="Interactables"]
+position = Vector2(768, 320)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Barrel"]
+texture = ExtResource("t_barrel")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Barrel"]
+script = ExtResource("3_interactable")
+object_id = &"casa.barrel"
+verbs = Array[StringName]([&"push", &"peek", &"thump"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Barrel/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Door" type="Node2D" parent="Interactables"]
+position = Vector2(64, 256)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Door"]
+texture = ExtResource("t_door")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Door"]
+script = ExtResource("3_interactable")
+object_id = &"casa.door.inner"
+verbs = Array[StringName]([&"knock", &"peek", &"creak"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Door/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Kid" parent="." instance=ExtResource("2_kid")]
+
+[node name="ExitToMap" type="Area2D" parent="."]
+position = Vector2(32, 270)
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitToMap"]
+shape = SubResource("RectShape_exit")

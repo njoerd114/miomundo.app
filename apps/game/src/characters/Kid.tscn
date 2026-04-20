@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3 uid="uid://kid0miomundo000"]
+
+[ext_resource type="Script" path="res://src/characters/Kid.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/dungeon/tile_0087.png" id="2_sprite"]
+
+[sub_resource type="RectangleShape2D" id="RectShape_kid"]
+size = Vector2(16, 16)
+
+[node name="Kid" type="CharacterBody2D"]
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_sprite")
+scale = Vector2(4, 4)
+texture_filter = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectShape_kid")
+scale = Vector2(2, 3)
