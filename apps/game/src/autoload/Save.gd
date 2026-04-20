@@ -8,6 +8,7 @@ var data: Dictionary = {
 	"last_scene": "map",
 	"interacted_objects": [],
 }
+var _created_utc: int = 0
 
 
 func _ready() -> void:
@@ -28,7 +29,7 @@ func save_async() -> void:
 
 
 func _save_now() -> void:
-	var err: int = MioSaveFormatScript.write(SAVE_PATH, data, {}, 1)
+	var err: int = MioSaveFormatScript.write(SAVE_PATH, data, {}, 1, _created_utc)
 	if err != 0:
 		push_warning("Save: write failed, code=%d path=%s" % [err, SAVE_PATH])
 
@@ -38,6 +39,7 @@ func load_from_disk() -> void:
 		var r: Dictionary = MioSaveFormatScript.read(SAVE_PATH)
 		if r.get("ok", false):
 			data = r.get("world", data)
+			_created_utc = r.get("created_utc", 0)
 		else:
 			push_warning("Save: load failed, error code=%d" % r.get("error", -1))
 		return

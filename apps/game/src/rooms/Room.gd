@@ -125,13 +125,20 @@ func _on_object_interacted(verb: StringName, actor: Node) -> void:
 const _DOOR_OPEN_VERB := &"creak"
 
 
+var _transition_in_progress: bool = false
+
+
 func _handle_transition(interactable: Interactable, verb: StringName) -> void:
+	if _transition_in_progress:
+		return
 	var object_id := interactable.object_id
 	var is_door := object_id == &"casa.door.inner" or object_id == &"casa_bedroom.door.out"
 	if not is_door:
 		return
 	if verb != _DOOR_OPEN_VERB:
 		return
+	_transition_in_progress = true
+	interactable.input_pickable = false
 	_swing_door_then_transition(interactable, object_id)
 
 

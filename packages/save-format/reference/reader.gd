@@ -21,21 +21,25 @@ enum Err {
 }
 
 
-static func write(path: String, world_data: Dictionary, inventory_data: Dictionary = {}, content_pack_version: int = 1) -> int:
+static func write(path: String, world_data: Dictionary, inventory_data: Dictionary = {}, content_pack_version: int = 1, created_utc: int = 0) -> int:
 	var now := int(Time.get_unix_time_from_system())
+	var created := created_utc if created_utc > 0 else now
+	var flags := 0
 
 	var manifest: Dictionary = {
 		"format_version": FORMAT_VERSION,
+		"flags": flags,
 		"content_pack_version": content_pack_version,
-		"created_utc": now,
+		"created_utc": created,
 		"modified_utc": now,
+		"header_size": HEADER_SIZE,
 		"entries": [ENTRY_MANIFEST, ENTRY_WORLD, ENTRY_INVENTORY],
 	}
-	var archive_bytes := _build_archive({
-		ENTRY_MANIFEST: _encode_entry(manifest),
-		ENTRY_WORLD: _encode_entry(world_data),
-		ENTRY_INVENTORY: _encode_entry(inventory_data),
-	})
+	var entries_to_write: Dictionary = {}
+	entries_to_write[ENTRY_MANIFEST] = _encode_entry(manifest)
+	entries_to_write[ENTRY_WORLD] = _encode_entry(world_data)
+	entries_to_write[ENTRY_INVENTORY] = _encode_entry(inventory_data)
+	var archive_bytes := _build_archive(entries_to_write)
 	var crc := _crc32(archive_bytes)
 
 	var header := PackedByteArray()
@@ -43,8 +47,8 @@ static func write(path: String, world_data: Dictionary, inventory_data: Dictiona
 	for i in 4:
 		header[i] = MAGIC_BYTES[i]
 	_put_u16_le(header, 4, FORMAT_VERSION)
-	_put_u16_le(header, 6, 0)
-	_put_i64_le(header, 8, now)
+	_put_u16_le(header, 6, flags)
+	_put_i64_le(header, 8, created)
 	_put_i64_le(header, 16, now)
 	_put_u32_le(header, 24, content_pack_version)
 	_put_u32_le(header, 28, crc)

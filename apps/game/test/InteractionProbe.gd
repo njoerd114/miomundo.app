@@ -63,13 +63,18 @@ func _ready() -> void:
 
 		print("[play] TAP door 3/3 (creak) — door swings open, transition to bedroom")
 		_simulate_mouse_click_on(door)
-		await get_tree().create_timer(0.25).timeout
+		await get_tree().create_timer(0.05).timeout
+		print("[play] DEBOUNCE TEST: mashing door twice more during the 0.35s swing — expect ignored")
+		_simulate_mouse_click_on(door)
+		await get_tree().create_timer(0.05).timeout
+		_simulate_mouse_click_on(door)
+		await get_tree().create_timer(0.15).timeout
 		await RenderingServer.frame_post_draw
 		_snap_for_diff("door-progress-3-swinging", casa)
 		await get_tree().create_timer(0.7).timeout
 		await RenderingServer.frame_post_draw
 		var now := get_tree().current_scene
-		print("[play]   arrived at %s (expect CasaBedroom)" % now.name)
+		print("[play]   arrived at %s (expect CasaBedroom — NOT Casa-after-double-transition)" % now.name)
 		_snap_for_diff("bedroom-arrival", now)
 
 		var bed := now.get_node_or_null("Interactables/Bed/Area") as Interactable

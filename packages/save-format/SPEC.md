@@ -39,9 +39,36 @@ All entries are gzipped UTF-8 JSON dictionaries.
 
 | Name             | Content                                   |
 | ---------------- | ----------------------------------------- |
-| `manifest.json`  | Copy of header fields + list of entries   |
+| `manifest.json`  | Copy of every header field except `crc32` (see note), plus `header_size` and `entries` (list of entry names in write order) |
 | `world.json`     | Scene graph state (interacted objects, last scene, etc.) |
 | `inventory.json` | Items the kid has crafted/collected (may be `{}`)       |
+
+### manifest.json exact fields (v1)
+
+```json
+{
+  "format_version": 1,
+  "flags": 0,
+  "content_pack_version": 1,
+  "created_utc": 1776708791,
+  "modified_utc": 1776708791,
+  "header_size": 64,
+  "entries": ["manifest.json", "world.json", "inventory.json"]
+}
+```
+
+**Note on `crc32`**: this field is NOT mirrored in the manifest. It is a
+checksum of the entire archive body (which INCLUDES the manifest), so
+embedding it inside the manifest would be self-referential. Readers MUST
+obtain `crc32` from the 64-byte header only.
+
+### Timestamps
+
+- `created_utc` is written once (first save) and preserved across all
+  subsequent writes. A rewriter that destroys it violates this spec.
+- `modified_utc` is updated on every write.
+- Writers implementing the format should accept an optional
+  `created_utc` parameter to allow round-tripping.
 
 Future v2+ may add: `stories/<slug>.json`, `attachments/<name>.png`
 (binary attachments stored raw, not gzipped-JSON).
