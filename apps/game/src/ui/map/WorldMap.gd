@@ -17,8 +17,8 @@ var _map_grid: Array[int] = [
 	0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 43, 43, 43, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 43, 43, 0,
 	0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0,
-	0, 0, 4, 0, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0,
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 93, 17, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0,
+	0, 0, 106, 17, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ]
 
 
@@ -59,14 +59,19 @@ func _tile_for(idx: int) -> Texture2D:
 func _wire_hotspots() -> void:
 	var casa := $Hotspots/Casa as Area2D
 	var pueblo := $Hotspots/Pueblo as Area2D
+	var granja := $Hotspots/Granja as Area2D
 	var house_col := 7
 	var house_row := 2
 	casa.position = Vector2((house_col + 0.5) * TILE * SCALE_F, (house_row + 0.5) * TILE * SCALE_F)
 	var plaza_col := 12
 	var plaza_row := 4
 	pueblo.position = Vector2((plaza_col + 0.5) * TILE * SCALE_F, (plaza_row + 0.5) * TILE * SCALE_F)
+	var granja_col := 2
+	var granja_row := 7
+	granja.position = Vector2((granja_col + 0.5) * TILE * SCALE_F, (granja_row + 0.5) * TILE * SCALE_F)
 	casa.input_event.connect(_on_casa_input)
 	pueblo.input_event.connect(_on_pueblo_input)
+	granja.input_event.connect(_on_granja_input)
 
 
 func _on_casa_input(_vp: Node, event: InputEvent, _s: int) -> void:
@@ -79,6 +84,12 @@ func _on_pueblo_input(_vp: Node, event: InputEvent, _s: int) -> void:
 	if _is_tap(event):
 		Audio.play_click()
 		World.go_pueblo()
+
+
+func _on_granja_input(_vp: Node, event: InputEvent, _s: int) -> void:
+	if _is_tap(event):
+		Audio.play_click()
+		World.go_granja()
 
 
 func _is_tap(event: InputEvent) -> bool:

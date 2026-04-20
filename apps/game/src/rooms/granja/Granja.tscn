@@ -1,0 +1,161 @@
+[gd_scene load_steps=13 format=3 uid="uid://granja0miomund"]
+
+[ext_resource type="Script" path="res://src/rooms/Room.gd" id="1_room"]
+[ext_resource type="PackedScene" uid="uid://kid0miomundo000" path="res://src/characters/Kid.tscn" id="2_kid"]
+[ext_resource type="Script" path="res://src/objects/Interactable.gd" id="3_interactable"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/town/tile_0017.png" id="t_crop"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/town/tile_0093.png" id="t_egg"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/town/tile_0094.png" id="t_hive"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/town/tile_0130.png" id="t_bucket"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/town/tile_0106.png" id="t_log"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/town/tile_0029.png" id="t_mush"]
+[ext_resource type="PackedScene" uid="uid://farmer0miomund" path="res://src/characters/Farmer.tscn" id="t_farmer"]
+
+[sub_resource type="RectangleShape2D" id="RectShape_prop"]
+size = Vector2(16, 16)
+
+[sub_resource type="RectangleShape2D" id="RectShape_exit"]
+size = Vector2(64, 96)
+
+[node name="Granja" type="Node2D"]
+script = ExtResource("1_room")
+tile_dir = "res://assets/imported/tiles/town/"
+floor_tile = 0
+wall_tile_top = 81
+wall_tile_side = 59
+room_cols = 15
+room_rows = 9
+scene_key = &"granja"
+kid_spawn_cell = Vector2i(2, 4)
+
+[node name="Floor" type="Node2D" parent="."]
+
+[node name="Walls" type="Node2D" parent="."]
+
+[node name="Interactables" type="Node2D" parent="."]
+
+[node name="Crop" type="Node2D" parent="Interactables"]
+position = Vector2(448, 192)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Crop"]
+texture = ExtResource("t_crop")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Crop"]
+script = ExtResource("3_interactable")
+object_id = &"granja.crop"
+verbs = Array[StringName]([&"water", &"pick", &"plant"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Crop/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Egg" type="Node2D" parent="Interactables"]
+position = Vector2(704, 128)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Egg"]
+texture = ExtResource("t_egg")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Egg"]
+script = ExtResource("3_interactable")
+object_id = &"granja.egg"
+verbs = Array[StringName]([&"pick", &"warm", &"shine"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Egg/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Hive" type="Node2D" parent="Interactables"]
+position = Vector2(192, 128)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Hive"]
+texture = ExtResource("t_hive")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Hive"]
+script = ExtResource("3_interactable")
+object_id = &"granja.hive"
+verbs = Array[StringName]([&"listen", &"shake", &"smell"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Hive/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Bucket" type="Node2D" parent="Interactables"]
+position = Vector2(576, 320)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Bucket"]
+texture = ExtResource("t_bucket")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Bucket"]
+script = ExtResource("3_interactable")
+object_id = &"granja.bucket"
+verbs = Array[StringName]([&"fill", &"pour", &"thump"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Bucket/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Log" type="Node2D" parent="Interactables"]
+position = Vector2(320, 320)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Log"]
+texture = ExtResource("t_log")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Log"]
+script = ExtResource("3_interactable")
+object_id = &"granja.log"
+verbs = Array[StringName]([&"sit", &"hop", &"knock"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Log/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Mushrooms" type="Node2D" parent="Interactables"]
+position = Vector2(768, 320)
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="Interactables/Mushrooms"]
+texture = ExtResource("t_mush")
+centered = false
+texture_filter = 1
+
+[node name="Area" type="Area2D" parent="Interactables/Mushrooms"]
+script = ExtResource("3_interactable")
+object_id = &"granja.mushrooms"
+verbs = Array[StringName]([&"pick", &"smell", &"hide"])
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Mushrooms/Area"]
+shape = SubResource("RectShape_prop")
+position = Vector2(8, 8)
+
+[node name="Kid" parent="." instance=ExtResource("2_kid")]
+
+[node name="Farmer" parent="." instance=ExtResource("t_farmer")]
+home_cell = Vector2i(7, 5)
+
+[node name="ExitToMap" type="Area2D" parent="."]
+position = Vector2(32, 270)
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitToMap"]
+shape = SubResource("RectShape_exit")

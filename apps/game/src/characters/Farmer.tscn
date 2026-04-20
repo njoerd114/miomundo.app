@@ -1,0 +1,37 @@
+[gd_scene load_steps=4 format=3 uid="uid://farmer0miomund"]
+
+[ext_resource type="Script" path="res://src/characters/Villager.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/imported/tiles/dungeon/tile_0086.png" id="2_sprite"]
+[ext_resource type="Script" path="res://src/objects/Interactable.gd" id="3_interactable"]
+
+[sub_resource type="RectangleShape2D" id="RectShape_fk"]
+size = Vector2(16, 16)
+
+[sub_resource type="RectangleShape2D" id="RectShape_tap"]
+size = Vector2(80, 80)
+
+[node name="Farmer" type="CharacterBody2D"]
+script = ExtResource("1_script")
+speed = 48.0
+wander_min_pause = 2.0
+wander_max_pause = 5.0
+wander_radius_cells = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_sprite")
+scale = Vector2(4, 4)
+texture_filter = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectShape_fk")
+scale = Vector2(2, 3)
+
+[node name="TapArea" type="Area2D" parent="."]
+script = ExtResource("3_interactable")
+object_id = &"granja.farmer"
+verbs = Array[StringName]([&"wave", &"listen", &"smell"])
+pulse_when_idle = false
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TapArea"]
+shape = SubResource("RectShape_tap")

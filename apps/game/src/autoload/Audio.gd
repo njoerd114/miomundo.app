@@ -7,6 +7,7 @@ const _SFX_CLICK_PATH := "res://assets/imported/audio/sfx/click.ogg"
 const _BED_MAP_PATH := "res://assets/imported/audio/music/map_bed.ogg"
 const _BED_CASA_PATH := "res://assets/imported/audio/music/casa_bed.ogg"
 const _BED_PUEBLO_PATH := "res://assets/imported/audio/music/pueblo_bed.ogg"
+const _BED_GRANJA_PATH := "res://assets/imported/audio/music/granja_bed.ogg"
 
 var SFX_TAP: AudioStream
 var SFX_INTERACT: AudioStream
@@ -15,6 +16,7 @@ var SFX_CLICK: AudioStream
 var BED_MAP: AudioStream
 var BED_CASA: AudioStream
 var BED_PUEBLO: AudioStream
+var BED_GRANJA: AudioStream
 
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _music_a: AudioStreamPlayer
@@ -31,6 +33,7 @@ func _ready() -> void:
 	BED_MAP = ResourceLoader.load(_BED_MAP_PATH, "", ResourceLoader.CACHE_MODE_IGNORE)
 	BED_CASA = ResourceLoader.load(_BED_CASA_PATH, "", ResourceLoader.CACHE_MODE_IGNORE)
 	BED_PUEBLO = ResourceLoader.load(_BED_PUEBLO_PATH, "", ResourceLoader.CACHE_MODE_IGNORE)
+	BED_GRANJA = ResourceLoader.load(_BED_GRANJA_PATH, "", ResourceLoader.CACHE_MODE_IGNORE)
 
 	for i in 6:
 		var p := AudioStreamPlayer.new()
@@ -75,6 +78,7 @@ func _release_all() -> void:
 	BED_MAP = null
 	BED_CASA = null
 	BED_PUEBLO = null
+	BED_GRANJA = null
 
 
 func play_sfx(stream: AudioStream) -> void:
@@ -153,5 +157,7 @@ func bed_for_scene(scene_key: String) -> AudioStream:
 			return BED_CASA
 		"pueblo":
 			return BED_PUEBLO
+		"granja":
+			return BED_GRANJA
 		_:
 			return BED_MAP

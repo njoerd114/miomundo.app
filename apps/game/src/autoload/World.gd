@@ -6,6 +6,7 @@ const SCENE_MAP := "res://src/ui/map/WorldMap.tscn"
 const SCENE_CASA := "res://src/rooms/casa/Casa.tscn"
 const SCENE_CASA_BEDROOM := "res://src/rooms/casa/CasaBedroom.tscn"
 const SCENE_PUEBLO := "res://src/rooms/pueblo/Pueblo.tscn"
+const SCENE_GRANJA := "res://src/rooms/granja/Granja.tscn"
 const _HUD_SCENE: PackedScene = preload("res://src/ui/hud/ParentGateHud.tscn")
 
 var current_scene_key: String = ""
@@ -24,7 +25,7 @@ func _ensure_hud() -> void:
 
 
 func _on_scene_changed(key: String) -> void:
-	if key == "map" or key == "casa" or key == "casa_bedroom" or key == "pueblo":
+	if key == "map" or key == "casa" or key == "casa_bedroom" or key == "pueblo" or key == "granja":
 		_ensure_hud()
 
 
@@ -44,6 +45,10 @@ func go_pueblo() -> void:
 	_change("pueblo", SCENE_PUEBLO)
 
 
+func go_granja() -> void:
+	_change("granja", SCENE_GRANJA)
+
+
 func _change(key: String, path: String) -> void:
 	current_scene_key = key
 	Save.set_last_scene(key)
@@ -61,3 +66,4 @@ func go_scene_key(key: String) -> void:
 		"casa": go_casa()
 		"casa_bedroom": go_casa_bedroom()
 		"pueblo": go_pueblo()
+		"granja": go_granja()

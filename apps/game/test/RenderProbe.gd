@@ -16,10 +16,14 @@ func _ready() -> void:
 	await get_tree().create_timer(0.5).timeout
 	await RenderingServer.frame_post_draw
 	_snap("04-pueblo")
+	World.go_granja()
+	await get_tree().create_timer(0.5).timeout
+	await RenderingServer.frame_post_draw
+	_snap("05-granja")
 	World.go_map()
 	await get_tree().create_timer(0.5).timeout
 	await RenderingServer.frame_post_draw
-	_snap("05-map-return")
+	_snap("06-map-return")
 	print("[render] DONE")
 	print("[render] READY_FOR_EXIT")
 	var cur := get_tree().current_scene

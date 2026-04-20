@@ -31,3 +31,10 @@ input_pickable = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hotspots/Pueblo"]
 shape = SubResource("RectShape_hotspot")
+
+[node name="Granja" type="Area2D" parent="Hotspots"]
+collision_mask = 0
+input_pickable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hotspots/Granja"]
+shape = SubResource("RectShape_hotspot")

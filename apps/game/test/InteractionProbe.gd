@@ -25,6 +25,24 @@ func _ready() -> void:
 				get_tree().quit(4)
 				return
 			print("[play]   ✓ map hotspot reached Casa via real click")
+
+			World.go_map()
+			await get_tree().create_timer(0.5).timeout
+			var map2: Node = get_tree().current_scene
+			var granja_hotspot: Area2D = map2.get_node_or_null("Hotspots/Granja") if map2 else null
+			if granja_hotspot:
+				print("[play] TAP map hotspot 'Granja' via real input")
+				_simulate_mouse_click_on(granja_hotspot)
+				await get_tree().create_timer(0.6).timeout
+				var arrived: Node = get_tree().current_scene
+				var arr_name: String = arrived.name if arrived else "<null>"
+				if arr_name != "Granja":
+					push_error("[play] Granja hotspot did not reach Granja (current=%s)" % arr_name)
+					get_tree().quit(24)
+					return
+				print("[play]   ✓ Granja hotspot reached Granja via real click")
+				World.go_casa()
+				await get_tree().create_timer(0.5).timeout
 		else:
 			push_error("[play] map has no Casa hotspot")
 			get_tree().quit(5)

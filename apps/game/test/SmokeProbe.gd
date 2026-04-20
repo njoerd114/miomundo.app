@@ -49,6 +49,22 @@ func _ready() -> void:
 	if p_items:
 		print("[smoke] pueblo interactables = %d" % p_items.get_child_count())
 
+	World.go_granja()
+	await get_tree().create_timer(0.4).timeout
+	var granja := get_tree().current_scene
+	print("[smoke] granja scene = %s" % (granja.name if granja else "<null>"))
+	var g_items := granja.get_node_or_null("Interactables")
+	if g_items:
+		print("[smoke] granja interactables = %d" % g_items.get_child_count())
+		for child in g_items.get_children():
+			for sub in child.get_children():
+				if sub is Interactable:
+					var gi := sub as Interactable
+					print("[smoke]   %s: %d verbs: %s" % [gi.object_id, gi.verbs.size(), str(gi.verbs)])
+	var farmer := granja.get_node_or_null("Farmer")
+	if farmer:
+		print("[smoke] granja farmer present at %s" % str(farmer.global_position))
+
 	World.go_map()
 	await get_tree().create_timer(0.4).timeout
 	print("[smoke] back to map = %s" % (get_tree().current_scene.name if get_tree().current_scene else "<null>"))

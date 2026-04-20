@@ -51,6 +51,9 @@ const _VERB_STYLES := {
 	&"fluff":   {"style": "stretch", "tint": Color(1.0, 0.9, 1.0),   "pitch": 1.15, "persist": ""},
 	&"straighten": {"style": "slide", "tint": Color(0.95, 1.0, 0.95), "pitch": 1.0, "persist": ""},
 	&"wave":    {"style": "tilt",    "tint": Color(1.0, 1.0, 0.8),   "pitch": 1.3,  "persist": ""},
+	&"fill":    {"style": "stretch", "tint": Color(0.8, 0.9, 1.2),   "pitch": 0.95, "persist": "toggle:full"},
+	&"pour":    {"style": "tilt",    "tint": Color(0.7, 0.85, 1.1),  "pitch": 1.1,  "persist": "toggle:full"},
+	&"step":    {"style": "squish",  "tint": Color(0.9, 1.0, 0.9),   "pitch": 0.9,  "persist": ""},
 }
 
 var _verb_cursor: int = 0
