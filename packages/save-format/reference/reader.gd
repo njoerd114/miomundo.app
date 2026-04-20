@@ -26,6 +26,9 @@ static func write(path: String, world_data: Dictionary, inventory_data: Dictiona
 	var created := created_utc if created_utc > 0 else now
 	var flags := 0
 
+	var sorted_entry_names: Array = [ENTRY_MANIFEST, ENTRY_WORLD, ENTRY_INVENTORY]
+	sorted_entry_names.sort()
+
 	var manifest: Dictionary = {
 		"format_version": FORMAT_VERSION,
 		"flags": flags,
@@ -33,7 +36,7 @@ static func write(path: String, world_data: Dictionary, inventory_data: Dictiona
 		"created_utc": created,
 		"modified_utc": now,
 		"header_size": HEADER_SIZE,
-		"entries": [ENTRY_MANIFEST, ENTRY_WORLD, ENTRY_INVENTORY],
+		"entries": sorted_entry_names,
 	}
 	var entries_to_write: Dictionary = {}
 	entries_to_write[ENTRY_MANIFEST] = _encode_entry(manifest)

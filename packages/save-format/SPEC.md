@@ -39,7 +39,7 @@ All entries are gzipped UTF-8 JSON dictionaries.
 
 | Name             | Content                                   |
 | ---------------- | ----------------------------------------- |
-| `manifest.json`  | Copy of every header field except `crc32` (see note), plus `header_size` and `entries` (list of entry names in write order) |
+| `manifest.json`  | Copy of every header field except `crc32` (see note), plus `header_size` and `entries` (list of entry names, sorted alphabetically — matches the on-disk archive order) |
 | `world.json`     | Scene graph state (interacted objects, last scene, etc.) |
 | `inventory.json` | Items the kid has crafted/collected (may be `{}`)       |
 
@@ -53,9 +53,18 @@ All entries are gzipped UTF-8 JSON dictionaries.
   "created_utc": 1776708791,
   "modified_utc": 1776708791,
   "header_size": 64,
-  "entries": ["manifest.json", "world.json", "inventory.json"]
+  "entries": ["inventory.json", "manifest.json", "world.json"]
 }
 ```
+
+### Archive entry order
+
+Archive entries are stored in **alphabetical order by name**. Writers MUST
+sort before serializing. Readers MAY accept unsorted archives but
+SHOULD emit a warning if encountered (to flag non-spec writers).
+
+This ordering is deterministic across platforms and architectures,
+making CRC32 reproducible for the same logical save state.
 
 **Note on `crc32`**: this field is NOT mirrored in the manifest. It is a
 checksum of the entire archive body (which INCLUDES the manifest), so
