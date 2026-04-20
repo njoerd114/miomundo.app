@@ -6,8 +6,26 @@ const SCENE_MAP := "res://src/ui/map/WorldMap.tscn"
 const SCENE_CASA := "res://src/rooms/casa/Casa.tscn"
 const SCENE_CASA_BEDROOM := "res://src/rooms/casa/CasaBedroom.tscn"
 const SCENE_PUEBLO := "res://src/rooms/pueblo/Pueblo.tscn"
+const _HUD_SCENE: PackedScene = preload("res://src/ui/hud/ParentGateHud.tscn")
 
 var current_scene_key: String = ""
+var _hud: CanvasLayer
+
+
+func _ready() -> void:
+	scene_changed.connect(_on_scene_changed)
+
+
+func _ensure_hud() -> void:
+	if _hud and is_instance_valid(_hud):
+		return
+	_hud = _HUD_SCENE.instantiate()
+	get_tree().root.add_child.call_deferred(_hud)
+
+
+func _on_scene_changed(key: String) -> void:
+	if key == "map" or key == "casa" or key == "casa_bedroom" or key == "pueblo":
+		_ensure_hud()
 
 
 func go_map() -> void:

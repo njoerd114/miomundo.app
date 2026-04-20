@@ -32,6 +32,12 @@ tasks:
     cmds:
       - ./test/run-probe.sh --qa
 
+  pgate:
+    desc: "Parent gate QA: long-press, math challenge, settings toggle, persistence"
+    dir: '{{.TASKFILE_DIR}}'
+    cmds:
+      - ./test/run-probe.sh --pgate
+
   render-probe:
     desc: "Capture scene-tour screenshots"
     dir: '{{.TASKFILE_DIR}}'

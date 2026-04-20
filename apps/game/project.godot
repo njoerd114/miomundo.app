@@ -16,6 +16,7 @@ config/icon="res://brand/icon.svg"
 
 I18n="*res://src/autoload/I18n.gd"
 A11y="*res://src/autoload/Accessibility.gd"
+Settings="*res://src/autoload/Settings.gd"
 Audio="*res://src/autoload/Audio.gd"
 Save="*res://src/autoload/Save.gd"
 InputRouter="*res://src/autoload/InputRouter.gd"

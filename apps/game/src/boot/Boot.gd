@@ -23,6 +23,12 @@ func _ready() -> void:
 		qa.name = "InteractionProbe"
 		get_tree().root.call_deferred("add_child", qa)
 		return
+	if args.has("--pgate") or user_args.has("--pgate"):
+		var pg_script: Script = load("res://test/ParentGateProbe.gd")
+		var pg: Node = pg_script.new()
+		pg.name = "ParentGateProbe"
+		get_tree().root.call_deferred("add_child", pg)
+		return
 
 	await get_tree().create_timer(0.6).timeout
 	var target: String = Save.data.get("last_scene", "map")

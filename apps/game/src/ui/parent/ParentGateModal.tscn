@@ -1,0 +1,112 @@
+[gd_scene load_steps=3 format=3 uid="uid://pgate0miomundo0"]
+
+[ext_resource type="Script" path="res://src/ui/parent/ParentGateModal.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(1, 0.98, 0.92, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 12
+shadow_offset = Vector2(0, 4)
+
+[node name="ParentGateModal" type="CanvasLayer"]
+script = ExtResource("1_script")
+
+[node name="Overlay" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+
+[node name="Dim" type="ColorRect" parent="Overlay"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.55)
+mouse_filter = 2
+
+[node name="Card" type="Panel" parent="Overlay"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -180.0
+offset_right = 280.0
+offset_bottom = 180.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Header" type="Label" parent="Overlay/Card"]
+anchor_right = 1.0
+offset_left = 24.0
+offset_top = 18.0
+offset_right = -24.0
+offset_bottom = 54.0
+text = "For grown-ups"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.3, 0.22, 0.18, 1)
+
+[node name="Challenge" type="HBoxContainer" parent="Overlay/Card"]
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = 68.0
+offset_right = 160.0
+offset_bottom = 140.0
+alignment = 1
+
+[node name="DigitA" type="Label" parent="Overlay/Card/Challenge"]
+text = "?"
+theme_override_font_sizes/font_size = 56
+theme_override_colors/font_color = Color(0.25, 0.18, 0.14, 1)
+custom_minimum_size = Vector2(56, 72)
+horizontal_alignment = 1
+
+[node name="OpGlyph" type="Label" parent="Overlay/Card/Challenge"]
+text = "+"
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(0.6, 0.3, 0.2, 1)
+custom_minimum_size = Vector2(40, 72)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DigitB" type="Label" parent="Overlay/Card/Challenge"]
+text = "?"
+theme_override_font_sizes/font_size = 56
+theme_override_colors/font_color = Color(0.25, 0.18, 0.14, 1)
+custom_minimum_size = Vector2(56, 72)
+horizontal_alignment = 1
+
+[node name="Equals" type="Label" parent="Overlay/Card/Challenge"]
+text = "="
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(0.6, 0.3, 0.2, 1)
+custom_minimum_size = Vector2(40, 72)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Choices" type="HBoxContainer" parent="Overlay/Card"]
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 170.0
+offset_right = 240.0
+offset_bottom = 280.0
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Dismiss" type="Button" parent="Overlay/Card"]
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -40.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 40.0
+text = "x"
+theme_override_font_sizes/font_size = 20

@@ -1,0 +1,145 @@
+[gd_scene load_steps=3 format=3 uid="uid://setpanel0miomun"]
+
+[ext_resource type="Script" path="res://src/ui/parent/SettingsPanel.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(1, 0.98, 0.92, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 12
+shadow_offset = Vector2(0, 4)
+
+[node name="SettingsPanel" type="CanvasLayer"]
+script = ExtResource("1_script")
+
+[node name="Overlay" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+
+[node name="Dim" type="ColorRect" parent="Overlay"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.55)
+mouse_filter = 2
+
+[node name="Panel" type="Panel" parent="Overlay"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -220.0
+offset_right = 320.0
+offset_bottom = 220.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Header" type="Label" parent="Overlay/Panel"]
+anchor_right = 1.0
+offset_left = 24.0
+offset_top = 18.0
+offset_right = -24.0
+offset_bottom = 54.0
+text = "Settings"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.3, 0.22, 0.18, 1)
+
+[node name="Close" type="Button" parent="Overlay/Panel"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -48.0
+offset_top = 14.0
+offset_right = -10.0
+offset_bottom = 48.0
+text = "x"
+theme_override_font_sizes/font_size = 22
+
+[node name="Rows" type="VBoxContainer" parent="Overlay/Panel"]
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 72.0
+offset_right = -24.0
+offset_bottom = -24.0
+theme_override_constants/separation = 10
+
+[node name="ReducedMotion" type="HBoxContainer" parent="Overlay/Panel/Rows"]
+custom_minimum_size = Vector2(0, 52)
+
+[node name="Label" type="Label" parent="Overlay/Panel/Rows/ReducedMotion"]
+size_flags_horizontal = 3
+text = "Reduced motion"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.25, 0.18, 0.14, 1)
+
+[node name="Toggle" type="Button" parent="Overlay/Panel/Rows/ReducedMotion"]
+custom_minimum_size = Vector2(120, 44)
+text = "OFF"
+theme_override_font_sizes/font_size = 18
+
+[node name="HighContrast" type="HBoxContainer" parent="Overlay/Panel/Rows"]
+custom_minimum_size = Vector2(0, 52)
+
+[node name="Label" type="Label" parent="Overlay/Panel/Rows/HighContrast"]
+size_flags_horizontal = 3
+text = "High contrast"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.25, 0.18, 0.14, 1)
+
+[node name="Toggle" type="Button" parent="Overlay/Panel/Rows/HighContrast"]
+custom_minimum_size = Vector2(120, 44)
+text = "OFF"
+theme_override_font_sizes/font_size = 18
+
+[node name="Muted" type="HBoxContainer" parent="Overlay/Panel/Rows"]
+custom_minimum_size = Vector2(0, 52)
+
+[node name="Label" type="Label" parent="Overlay/Panel/Rows/Muted"]
+size_flags_horizontal = 3
+text = "Sound"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.25, 0.18, 0.14, 1)
+
+[node name="Toggle" type="Button" parent="Overlay/Panel/Rows/Muted"]
+custom_minimum_size = Vector2(120, 44)
+text = "ON"
+theme_override_font_sizes/font_size = 18
+
+[node name="About" type="HBoxContainer" parent="Overlay/Panel/Rows"]
+custom_minimum_size = Vector2(0, 52)
+
+[node name="Label" type="Label" parent="Overlay/Panel/Rows/About"]
+size_flags_horizontal = 3
+text = "About & Privacy"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.25, 0.18, 0.14, 1)
+
+[node name="Go" type="Button" parent="Overlay/Panel/Rows/About"]
+custom_minimum_size = Vector2(120, 44)
+text = "Open"
+theme_override_font_sizes/font_size = 18
+
+[node name="Exit" type="HBoxContainer" parent="Overlay/Panel/Rows"]
+custom_minimum_size = Vector2(0, 52)
+
+[node name="Label" type="Label" parent="Overlay/Panel/Rows/Exit"]
+size_flags_horizontal = 3
+text = "Return to map"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.25, 0.18, 0.14, 1)
+
+[node name="Go" type="Button" parent="Overlay/Panel/Rows/Exit"]
+custom_minimum_size = Vector2(120, 44)
+text = "Go"
+theme_override_font_sizes/font_size = 18
