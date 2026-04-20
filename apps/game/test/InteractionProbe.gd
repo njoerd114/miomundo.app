@@ -45,12 +45,24 @@ func _ready() -> void:
 
 	var door := casa.get_node_or_null("Interactables/DoorInner/Area") as Interactable
 	if door:
-		print("[play] TAP inner door — expect transition to casa_bedroom")
+		print("[play] TAP door 1/3 (knock) — shake anim, expect NO transition")
+		_simulate_mouse_click_on(door)
+		await get_tree().create_timer(0.3).timeout
+		var still_casa_1 := get_tree().current_scene.name
+		print("[play]   still in %s after knock (expect Casa)" % still_casa_1)
+
+		print("[play] TAP door 2/3 (open) — stretch anim, expect NO transition")
+		_simulate_mouse_click_on(door)
+		await get_tree().create_timer(0.3).timeout
+		var still_casa_2 := get_tree().current_scene.name
+		print("[play]   still in %s after open (expect Casa)" % still_casa_2)
+
+		print("[play] TAP door 3/3 (creak) — tilt anim, NOW transition to bedroom")
 		_simulate_mouse_click_on(door)
 		await get_tree().create_timer(0.6).timeout
 		await RenderingServer.frame_post_draw
 		var now := get_tree().current_scene
-		print("[play]   arrived at %s" % now.name)
+		print("[play]   arrived at %s (expect CasaBedroom)" % now.name)
 		_snap_for_diff("bedroom-arrival", now)
 
 		var bed := now.get_node_or_null("Interactables/Bed/Area") as Interactable
@@ -62,11 +74,15 @@ func _ready() -> void:
 
 		var door_out := now.get_node_or_null("Interactables/DoorOut/Area") as Interactable
 		if door_out:
-			print("[play] TAP door-out — expect transition back to casa kitchen")
+			print("[play] TAP door-out 3 times — transition only on verb 3")
+			_simulate_mouse_click_on(door_out)
+			await get_tree().create_timer(0.3).timeout
+			_simulate_mouse_click_on(door_out)
+			await get_tree().create_timer(0.3).timeout
 			_simulate_mouse_click_on(door_out)
 			await get_tree().create_timer(0.6).timeout
 			var nxt := get_tree().current_scene
-			print("[play]   arrived at %s" % nxt.name)
+			print("[play]   arrived at %s (expect Casa)" % nxt.name)
 
 	World.go_pueblo()
 	await get_tree().create_timer(0.6).timeout
@@ -108,6 +124,7 @@ func _ready() -> void:
 				print("[play]   ✗ kid moved by %.1f px — input contention STILL a problem" % kid_before.distance_to(kid_after))
 
 	print("[play] DONE — all interactions exercised")
+	await get_tree().create_timer(0.3).timeout
 	get_tree().quit(0)
 
 

@@ -6,30 +6,67 @@ vars:
 
 tasks:
   editor:
+    desc: "Open the Godot editor on apps/game"
+    dir: '{{.TASKFILE_DIR}}'
     cmds: ['{{.GODOT}} --editor --path .']
 
   run:
+    desc: "Run the game (desktop debug)"
+    dir: '{{.TASKFILE_DIR}}'
     cmds: ['{{.GODOT}} --path .']
+
+  import:
+    desc: "Headless import pass (resolves assets, no execution)"
+    dir: '{{.TASKFILE_DIR}}'
+    cmds: ['{{.GODOT}} --headless --path . --import']
+
+  smoke:
+    desc: "Headless self-test: traverse all scenes and verify interactables"
+    dir: '{{.TASKFILE_DIR}}'
+    cmds: ['{{.GODOT}} --headless --path . --audio-driver Dummy ++ --smoke']
+
+  qa:
+    desc: "Headless interaction QA: drive real input events, capture screenshots"
+    dir: '{{.TASKFILE_DIR}}'
+    cmds: ['{{.GODOT}} --path . --audio-driver Dummy ++ --qa']
+
+  render-probe:
+    desc: "Capture scene-tour screenshots"
+    dir: '{{.TASKFILE_DIR}}'
+    cmds: ['{{.GODOT}} --path . --audio-driver Dummy ++ --render-probe']
 
   test:all:
     desc: "Run GdUnit4 test suite"
+    dir: '{{.TASKFILE_DIR}}'
     cmds:
       - '{{.GODOT}} --headless --path . -s addons/gdUnit4/bin/GdUnitCmdTool.gd -a run -c'
 
   export:ios:
+    desc: "Export iOS IPA"
+    dir: '{{.TASKFILE_DIR}}'
     cmds: ['{{.GODOT}} --headless --path . --export-release "iOS" "{{.OUT}}/ios/MioMundo.ipa"']
 
   export:android:
+    desc: "Export Android AAB"
+    dir: '{{.TASKFILE_DIR}}'
     cmds: ['{{.GODOT}} --headless --path . --export-release "Android" "{{.OUT}}/android/MioMundo.aab"']
 
   export:web:
+    desc: "Export Web (WASM)"
+    dir: '{{.TASKFILE_DIR}}'
     cmds: ['{{.GODOT}} --headless --path . --export-release "Web" "{{.OUT}}/web/index.html"']
 
   export:macos:
+    desc: "Export macOS .app"
+    dir: '{{.TASKFILE_DIR}}'
     cmds: ['{{.GODOT}} --headless --path . --export-release "macOS" "{{.OUT}}/macos/MioMundo.app"']
 
   export:windows:
+    desc: "Export Windows .exe"
+    dir: '{{.TASKFILE_DIR}}'
     cmds: ['{{.GODOT}} --headless --path . --export-release "Windows" "{{.OUT}}/windows/MioMundo.exe"']
 
   export:linux:
+    desc: "Export Linux binary"
+    dir: '{{.TASKFILE_DIR}}'
     cmds: ['{{.GODOT}} --headless --path . --export-release "Linux" "{{.OUT}}/linux/MioMundo"']

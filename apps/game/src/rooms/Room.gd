@@ -119,10 +119,19 @@ func _on_object_interacted(verb: StringName, actor: Node) -> void:
 	var interactable := actor as Interactable
 	if interactable == null:
 		return
-	_handle_transition(interactable.object_id, verb)
+	_handle_transition(interactable, verb)
 
 
-func _handle_transition(object_id: StringName, _verb: StringName) -> void:
+const _DOOR_OPEN_VERB := &"creak"
+
+
+func _handle_transition(interactable: Interactable, verb: StringName) -> void:
+	var object_id := interactable.object_id
+	var is_door := object_id == &"casa.door.inner" or object_id == &"casa_bedroom.door.out"
+	if not is_door:
+		return
+	if verb != _DOOR_OPEN_VERB:
+		return
 	match object_id:
 		&"casa.door.inner":
 			World.go_casa_bedroom()
@@ -138,7 +147,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var world := get_global_mouse_position()
 	if event is InputEventScreenTouch:
-		world = (event as InputEventScreenTouch).position
+		var screen_pos: Vector2 = (event as InputEventScreenTouch).position
+		world = get_viewport().get_canvas_transform().affine_inverse() * screen_pos
 	if _is_point_in_room(world):
 		kid.walk_to(world)
 
