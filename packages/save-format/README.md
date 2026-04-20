@@ -3,7 +3,7 @@
 Authoritative specification and reference implementation of the MioMundo
 save file format.
 
-Published (MIT) alongside the proprietary game so that:
+Published (MIT) alongside the game so that:
 
 - Third-party archivists, institutions, and the Internet Archive can
   read MioMundo saves indefinitely.

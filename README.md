@@ -79,14 +79,16 @@ Full pillars: `docs/design/pillars/`.
 
 ## Contributing
 
-This is currently a closed development repository. External contributors
-operate under NDA. See `CONTRIBUTING.md` for the process.
+Contributions are welcome. Read `CONTRIBUTING.md` first — the design
+pillars (no ads, no IAP, no dark patterns, no data harvesting) are
+non-negotiable and will block PRs that violate them, no matter how
+otherwise well-written. Issues and pull requests are both fine.
 
 ## License
 
-See [`LICENSE`](./LICENSE). The game is proprietary; selected tooling and
-the save-format specification are MIT-licensed and may be published
-separately for archival and interop.
+MIT — see [`LICENSE`](./LICENSE). You may fork, modify, and redistribute
+freely, including in commercial products. Vendored third-party assets
+(Kenney placeholder art/audio in `content/vendor/kenney/`) are CC0.
 
 ---
 

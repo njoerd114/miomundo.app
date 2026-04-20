@@ -7,8 +7,8 @@
 2. Binary header + multi-entry archive body.
 3. Versioned. Forward-compatible readers. Backward-compatible one major
    version.
-4. Author-independent: usable by third parties without access to
-   proprietary MioMundo code.
+4. Author-independent: usable by third parties without needing any
+   MioMundo-specific code.
 5. No telemetry. No account IDs. No PII.
 
 ## File layout

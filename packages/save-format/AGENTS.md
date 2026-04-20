@@ -38,5 +38,4 @@ tests/
 - **NEVER** break backward-reading by 2+ versions. A save from the app's launch year must still load five years later.
 
 ## UNIQUE STYLES
-- **MIT license.** Different from the rest of the repo. See `LICENSE` in this folder.
-- **Reference readers have no MioMundo dependency.** You can read a save with Python stdlib (+ msgpack) and nothing else. This is on purpose.
+- **Reference readers have no MioMundo dependency.** You can read a save with Python stdlib (+ msgpack) and nothing else. This is on purpose so that saves remain parseable decades after the game ships, by third parties with no access to our code.

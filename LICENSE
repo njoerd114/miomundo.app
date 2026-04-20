@@ -1,22 +1,30 @@
-MioMundo — License
+MIT License
 
-The MioMundo game, its source code, art, audio, and content are
-© 2026 MioMundo Studios. All rights reserved.
+Copyright (c) 2026 Niklas Beinghaus
 
-This repository is NOT open source. It is made available for the sole purpose
-of internal development, auditors, platform compliance reviewers, and
-contracted collaborators under NDA.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-Tooling-only directories may be individually licensed under permissive
-open-source terms. See each directory's LICENSE file (where present)
-for specifics:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-  tools/             — MIT (individual tools may publish separately)
-  pipeline/          — MIT (may publish separately)
-  packages/save-format — MIT (spec published for archival/interop)
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
-All other directories: All rights reserved.
+---
 
-If you are a parent, educator, or researcher wishing to inspect MioMundo's
-privacy or accessibility implementation, please open an Issue with the label
-"transparency-request".
+# Third-party assets
+
+This repository vendors placeholder art and audio from Kenney (kenney.nl)
+under Creative Commons Zero v1.0 (public domain). See
+`content/vendor/kenney/` for per-pack License.txt files and
+`content/vendor/kenney/ATTRIBUTION.md` for attribution.

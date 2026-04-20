@@ -1,8 +1,8 @@
 # Contributing to MioMundo
 
-Thank you for your interest. MioMundo is currently a closed development
-repository; access is extended only to staff, contracted collaborators,
-and audited external reviewers (accessibility, privacy, localization).
+Thank you for your interest. MioMundo is open source (MIT) and
+welcomes contributions — within strict design constraints because
+children will use this software.
 
 ## Ground rules (non-negotiable)
 
