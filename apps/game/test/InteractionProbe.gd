@@ -45,21 +45,28 @@ func _ready() -> void:
 
 	var door := casa.get_node_or_null("Interactables/DoorInner/Area") as Interactable
 	if door:
-		print("[play] TAP door 1/3 (knock) — shake anim, expect NO transition")
+		print("[play] TAP door 1/3 (knock) — shake anim + 1 pip filled, expect NO transition")
 		_simulate_mouse_click_on(door)
-		await get_tree().create_timer(0.3).timeout
+		await get_tree().create_timer(0.4).timeout
+		await RenderingServer.frame_post_draw
+		_snap_for_diff("door-progress-1", casa)
 		var still_casa_1 := get_tree().current_scene.name
 		print("[play]   still in %s after knock (expect Casa)" % still_casa_1)
 
-		print("[play] TAP door 2/3 (open) — stretch anim, expect NO transition")
+		print("[play] TAP door 2/3 (open) — stretch anim + 2 pips filled, expect NO transition")
 		_simulate_mouse_click_on(door)
-		await get_tree().create_timer(0.3).timeout
+		await get_tree().create_timer(0.4).timeout
+		await RenderingServer.frame_post_draw
+		_snap_for_diff("door-progress-2", casa)
 		var still_casa_2 := get_tree().current_scene.name
 		print("[play]   still in %s after open (expect Casa)" % still_casa_2)
 
-		print("[play] TAP door 3/3 (creak) — tilt anim, NOW transition to bedroom")
+		print("[play] TAP door 3/3 (creak) — door swings open, transition to bedroom")
 		_simulate_mouse_click_on(door)
-		await get_tree().create_timer(0.6).timeout
+		await get_tree().create_timer(0.25).timeout
+		await RenderingServer.frame_post_draw
+		_snap_for_diff("door-progress-3-swinging", casa)
+		await get_tree().create_timer(0.7).timeout
 		await RenderingServer.frame_post_draw
 		var now := get_tree().current_scene
 		print("[play]   arrived at %s (expect CasaBedroom)" % now.name)
@@ -124,8 +131,13 @@ func _ready() -> void:
 				print("[play]   ✗ kid moved by %.1f px — input contention STILL a problem" % kid_before.distance_to(kid_after))
 
 	print("[play] DONE — all interactions exercised")
-	await get_tree().create_timer(0.3).timeout
-	get_tree().quit(0)
+	print("[play] READY_FOR_EXIT")
+	var cur := get_tree().current_scene
+	if cur:
+		cur.queue_free()
+	await get_tree().process_frame
+	if Audio.has_method("_release_all"):
+		Audio._release_all()
 
 
 func _simulate_mouse_click_on(area: Area2D) -> void:

@@ -1,13 +1,20 @@
 extends Node
 
-const SFX_TAP := preload("res://assets/imported/audio/sfx/tap.ogg")
-const SFX_INTERACT := preload("res://assets/imported/audio/sfx/interact.ogg")
-const SFX_ENTER := preload("res://assets/imported/audio/sfx/enter.ogg")
-const SFX_CLICK := preload("res://assets/imported/audio/sfx/click.ogg")
+const _SFX_TAP_PATH := "res://assets/imported/audio/sfx/tap.ogg"
+const _SFX_INTERACT_PATH := "res://assets/imported/audio/sfx/interact.ogg"
+const _SFX_ENTER_PATH := "res://assets/imported/audio/sfx/enter.ogg"
+const _SFX_CLICK_PATH := "res://assets/imported/audio/sfx/click.ogg"
+const _BED_MAP_PATH := "res://assets/imported/audio/music/map_bed.ogg"
+const _BED_CASA_PATH := "res://assets/imported/audio/music/casa_bed.ogg"
+const _BED_PUEBLO_PATH := "res://assets/imported/audio/music/pueblo_bed.ogg"
 
-const BED_MAP := preload("res://assets/imported/audio/music/map_bed.ogg")
-const BED_CASA := preload("res://assets/imported/audio/music/casa_bed.ogg")
-const BED_PUEBLO := preload("res://assets/imported/audio/music/pueblo_bed.ogg")
+var SFX_TAP: AudioStream
+var SFX_INTERACT: AudioStream
+var SFX_ENTER: AudioStream
+var SFX_CLICK: AudioStream
+var BED_MAP: AudioStream
+var BED_CASA: AudioStream
+var BED_PUEBLO: AudioStream
 
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _music_a: AudioStreamPlayer
@@ -17,6 +24,14 @@ var _current_bed: AudioStream
 
 
 func _ready() -> void:
+	SFX_TAP = ResourceLoader.load(_SFX_TAP_PATH, "", ResourceLoader.CACHE_MODE_IGNORE)
+	SFX_INTERACT = ResourceLoader.load(_SFX_INTERACT_PATH, "", ResourceLoader.CACHE_MODE_IGNORE)
+	SFX_ENTER = ResourceLoader.load(_SFX_ENTER_PATH, "", ResourceLoader.CACHE_MODE_IGNORE)
+	SFX_CLICK = ResourceLoader.load(_SFX_CLICK_PATH, "", ResourceLoader.CACHE_MODE_IGNORE)
+	BED_MAP = ResourceLoader.load(_BED_MAP_PATH, "", ResourceLoader.CACHE_MODE_IGNORE)
+	BED_CASA = ResourceLoader.load(_BED_CASA_PATH, "", ResourceLoader.CACHE_MODE_IGNORE)
+	BED_PUEBLO = ResourceLoader.load(_BED_PUEBLO_PATH, "", ResourceLoader.CACHE_MODE_IGNORE)
+
 	for i in 6:
 		var p := AudioStreamPlayer.new()
 		p.bus = "Master"
@@ -34,6 +49,32 @@ func _ready() -> void:
 	add_child(_music_b)
 
 	_music_active = _music_a
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
+		_release_all()
+
+
+func _release_all() -> void:
+	for p in _sfx_pool:
+		if p and is_instance_valid(p):
+			p.stop()
+			p.stream = null
+	if _music_a and is_instance_valid(_music_a):
+		_music_a.stop()
+		_music_a.stream = null
+	if _music_b and is_instance_valid(_music_b):
+		_music_b.stop()
+		_music_b.stream = null
+	_current_bed = null
+	SFX_TAP = null
+	SFX_INTERACT = null
+	SFX_ENTER = null
+	SFX_CLICK = null
+	BED_MAP = null
+	BED_CASA = null
+	BED_PUEBLO = null
 
 
 func play_sfx(stream: AudioStream) -> void:

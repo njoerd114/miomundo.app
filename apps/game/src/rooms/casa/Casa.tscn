@@ -161,6 +161,7 @@ texture_filter = 1
 script = ExtResource("3_interactable")
 object_id = &"casa.door.inner"
 verbs = Array[StringName]([&"knock", &"open", &"creak"])
+show_progress = true
 input_pickable = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/DoorInner/Area"]

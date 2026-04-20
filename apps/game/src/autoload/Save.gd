@@ -1,9 +1,10 @@
 extends Node
 
-const SAVE_PATH := "user://world.save.json"
+const MioSaveFormatScript: Script = preload("res://src/systems/save/MioSaveFormat.gd")
+const SAVE_PATH := "user://world.mio"
+const LEGACY_JSON_PATH := "user://world.save.json"
 
 var data: Dictionary = {
-	"version": 1,
 	"last_scene": "map",
 	"interacted_objects": [],
 }
@@ -27,20 +28,24 @@ func save_async() -> void:
 
 
 func _save_now() -> void:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if f == null:
-		push_warning("Save: cannot open %s" % SAVE_PATH)
-		return
-	f.store_string(JSON.stringify(data))
+	var err: int = MioSaveFormatScript.write(SAVE_PATH, data, 1)
+	if err != 0:
+		push_warning("Save: write failed, code=%d path=%s" % [err, SAVE_PATH])
 
 
 func load_from_disk() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if FileAccess.file_exists(SAVE_PATH):
+		var r: Dictionary = MioSaveFormatScript.read(SAVE_PATH)
+		if r.get("ok", false):
+			data = r.get("world", data)
+		else:
+			push_warning("Save: load failed, error code=%d" % r.get("error", -1))
 		return
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if f == null:
-		return
-	var text := f.get_as_text()
-	var parsed = JSON.parse_string(text)
-	if typeof(parsed) == TYPE_DICTIONARY:
-		data = parsed
+	if FileAccess.file_exists(LEGACY_JSON_PATH):
+		var f := FileAccess.open(LEGACY_JSON_PATH, FileAccess.READ)
+		if f:
+			var parsed: Variant = JSON.parse_string(f.get_as_text())
+			if typeof(parsed) == TYPE_DICTIONARY:
+				var d: Dictionary = parsed
+				d.erase("version")
+				data = d

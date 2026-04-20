@@ -1,45 +1,44 @@
-# MioMundo v0.0.2-demo — screenshots
+# MioMundo v0.0.4-demo — screenshots
 
-Auto-captured by `apps/game/test/RenderProbe.gd` (tour) and `InteractionProbe.gd` (QA).
+Auto-captured by `apps/game/test/RenderProbe.gd` and `InteractionProbe.gd`.
 
-## Tour (scene walkthrough)
+## Tour
 
 | File | Scene | Description |
 | --- | --- | --- |
-| `01-map.png` | WorldMap | Zoomable neighborhood map. House and plaza are kid-tappable. |
-| `02-casa-kitchen.png` | Casa | Kitchen interior with 7 interactables including an inner door to the bedroom. |
-| `03-casa-bedroom.png` | CasaBedroom | Bedroom with bed, chest, rug, and a door back to the kitchen. |
-| `04-pueblo.png` | Pueblo | Town square with 5 props + a wandering Villager NPC. |
-| `05-map-return.png` | WorldMap | Return to map — proves full scene round-trip. |
+| `01-map.png` | WorldMap | Zoomable map. House and plaza are kid-tappable. |
+| `02-casa-kitchen.png` | Casa | Kitchen with 7 interactables including the inner door. |
+| `03-casa-bedroom.png` | CasaBedroom | Bedroom with bed, chest, rug, door-back. |
+| `04-pueblo.png` | Pueblo | Town square with 5 props + wandering Villager NPC. |
+| `05-map-return.png` | WorldMap | Return after full round-trip. |
 
-## QA (interaction evidence)
+## QA evidence
 
-| File | What it proves |
+| File | Proves |
 | --- | --- |
-| `qa-casa-before.png` | Casa kitchen baseline state, no badges |
-| `qa-casa-after-light.png` | After tap "light" on stove: persistent flame badge appears |
-| `qa-casa-after-stir.png` | After tap "stir": spin animation frame (flame badge persists) |
-| `qa-casa-after-warm.png` | After tap "warm": warm-color pulse frame (flame badge persists) |
-| `qa-casa-torch-lit.png` | Torch lit: second flame badge appears above torch |
-| `qa-casa-torch-dimmed.png` | Torch dimmed: torch flame badge REMOVED (stove flame persists — per-object state) |
-| `qa-bedroom-arrival.png` | After tapping inner door → bedroom loads |
-| `qa-bedroom-bed-tucked.png` | Bed tapped "tuck" → pink heart overlay appears |
-| `qa-pueblo-arrival.png` | Pueblo loaded after door-out + map hotspot |
-| `qa-pueblo-well-drew.png` | Well tapped "draw" → bucket overlay |
-| `qa-pueblo-villager-tapped.png` | Villager tapped → wave/greet animation |
+| `qa-casa-before.png` | Casa baseline |
+| `qa-casa-after-light.png` | Stove lit: persistent orange flame badge |
+| `qa-casa-after-stir.png` | Spin animation (badge persists) |
+| `qa-casa-after-warm.png` | Warm pulse (badge persists) |
+| `qa-casa-torch-lit.png` | Torch lit: second flame badge |
+| `qa-casa-torch-dimmed.png` | Torch dimmed: torch flame removed, stove flame persists |
+| `qa-door-progress-1.png` | Door tap 1: 1 gold pip + 2 hollow (progress indicator) |
+| `qa-door-progress-2.png` | Door tap 2: 2 gold pips + 1 hollow |
+| `qa-door-progress-3-swinging.png` | Door tap 3: all 3 pips filled + door rotates & fades |
+| `qa-bedroom-arrival.png` | Arrived in bedroom after door swing |
+| `qa-bedroom-bed-tucked.png` | Bed tapped: pink heart overlay |
+| `qa-pueblo-arrival.png` | Pueblo loaded |
+| `qa-pueblo-well-drew.png` | Well drew: bucket overlay |
+| `qa-pueblo-villager-tapped.png` | Villager tapped: wave animation |
 
 ## Regenerate
 
 ```bash
-rm -f ~/Library/Application\ Support/Godot/app_userdata/MioMundo/world.save.json
-godot4 --path apps/game --audio-driver Dummy ++ --qa
-godot4 --path apps/game --audio-driver Dummy ++ --render-probe
+task game:smoke
+task game:qa
+task game:render-probe
 ```
 
-## Pixel-level verification
-
-Pixel sampling confirms persistent state toggling works:
-
-- Torch badge zone color before tap: pure torch color (234,165,108).
-- After "light": 345 bright-orange (254,130,7 = flame badge RGB) pixels in a 20×20 window above the torch.
-- After "dim": 0 flame-orange pixels in that same window — badge fully removed.
+Probes run via `apps/game/test/run-probe.sh`, which waits for the probe to
+emit `READY_FOR_EXIT` and then SIGTERMs — matching the user's window-close
+path. No ObjectDB leak warnings in either probe output.

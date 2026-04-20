@@ -23,17 +23,20 @@ tasks:
   smoke:
     desc: "Headless self-test: traverse all scenes and verify interactables"
     dir: '{{.TASKFILE_DIR}}'
-    cmds: ['{{.GODOT}} --headless --path . --audio-driver Dummy ++ --smoke']
+    cmds:
+      - ./test/run-probe.sh --smoke --headless
 
   qa:
     desc: "Headless interaction QA: drive real input events, capture screenshots"
     dir: '{{.TASKFILE_DIR}}'
-    cmds: ['{{.GODOT}} --path . --audio-driver Dummy ++ --qa']
+    cmds:
+      - ./test/run-probe.sh --qa
 
   render-probe:
     desc: "Capture scene-tour screenshots"
     dir: '{{.TASKFILE_DIR}}'
-    cmds: ['{{.GODOT}} --path . --audio-driver Dummy ++ --render-probe']
+    cmds:
+      - ./test/run-probe.sh --render-probe
 
   test:all:
     desc: "Run GdUnit4 test suite"

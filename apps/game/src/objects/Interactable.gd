@@ -6,6 +6,7 @@ signal interacted(verb: StringName, actor: Node)
 @export var object_id: StringName = &""
 @export var verbs: Array[StringName] = []
 @export var pulse_when_idle: bool = true
+@export var show_progress: bool = false
 
 const _VERB_STYLES := {
 	&"tuck":    {"style": "squish",  "tint": Color(1.0, 0.85, 0.95), "pitch": 0.85, "persist": "overlay:heart"},
@@ -63,8 +64,16 @@ func _ready() -> void:
 	if verbs.size() < 3:
 		push_error("Interactable %s requires >= 3 verbs, has %d. See docs/design/pillars/every-object-three-verbs.md" % [object_id, verbs.size()])
 	input_event.connect(_on_input_event)
+	tree_exiting.connect(_on_tree_exiting)
 	if pulse_when_idle:
 		_start_pulse()
+
+
+func _on_tree_exiting() -> void:
+	if _idle_tween and _idle_tween.is_valid():
+		_idle_tween.kill()
+	if _active_tween and _active_tween.is_valid():
+		_active_tween.kill()
 
 
 func _on_input_event(viewport: Node, event: InputEvent, _shape_idx: int) -> void:
@@ -96,7 +105,31 @@ func _cycle_verb(_actor: Node) -> void:
 	_flash_tint(style.get("tint", Color.WHITE))
 	_apply_persist(style.get("persist", ""), verb)
 
+	if show_progress:
+		_update_progress_pips()
+
 	interacted.emit(verb, self)
+
+
+func _update_progress_pips() -> void:
+	var parent := get_parent() as Node2D
+	if parent == null:
+		return
+	var existing := parent.get_node_or_null("_progress_pips")
+	if existing:
+		existing.queue_free()
+	var pips := _PipStrip.new()
+	pips.name = "_progress_pips"
+	pips.total = verbs.size()
+	pips.filled = _verb_cursor
+	pips.position = Vector2(0, -6)
+	pips.z_index = 10
+	parent.add_child(pips)
+	if _verb_cursor == 0:
+		var tw := create_tween()
+		tw.tween_property(pips, "modulate:a", 1.0, 0.3)
+		tw.tween_property(pips, "modulate:a", 0.4, 0.3)
+		tw.tween_property(pips, "modulate:a", 1.0, 0.3)
 
 
 func _play_animation(style: String) -> void:
@@ -255,3 +288,19 @@ class _CirclePainter extends Node2D:
 	var color: Color = Color.WHITE
 	func _draw() -> void:
 		draw_circle(Vector2.ZERO, radius, color)
+
+
+class _PipStrip extends Node2D:
+	var total: int = 3
+	var filled: int = 0
+	var pip_radius: float = 1.4
+	var pip_gap: float = 3.5
+	func _draw() -> void:
+		var width := (total - 1) * pip_gap
+		var start_x := -width * 0.5
+		for i in total:
+			var x := start_x + i * pip_gap
+			var is_filled := i < filled
+			var color := Color(1.0, 0.85, 0.2) if is_filled else Color(1.0, 1.0, 1.0, 0.4)
+			draw_circle(Vector2(x, 0), pip_radius, color)
+			draw_arc(Vector2(x, 0), pip_radius + 0.3, 0, TAU, 12, Color(0.1, 0.1, 0.1, 0.6), 0.3, true)

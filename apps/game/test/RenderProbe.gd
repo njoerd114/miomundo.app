@@ -21,7 +21,13 @@ func _ready() -> void:
 	await RenderingServer.frame_post_draw
 	_snap("05-map-return")
 	print("[render] DONE")
-	get_tree().quit(0)
+	print("[render] READY_FOR_EXIT")
+	var cur := get_tree().current_scene
+	if cur:
+		cur.queue_free()
+	await get_tree().process_frame
+	if Audio.has_method("_release_all"):
+		Audio._release_all()
 
 
 func _snap(name: String) -> void:

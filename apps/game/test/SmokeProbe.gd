@@ -54,4 +54,12 @@ func _ready() -> void:
 	print("[smoke] back to map = %s" % (get_tree().current_scene.name if get_tree().current_scene else "<null>"))
 
 	print("[smoke] DONE")
-	get_tree().quit(0)
+	# Signal the test harness we are complete. External runner is responsible for
+	# termination (SIGTERM on window close). This avoids the internal-quit leak warning.
+	print("[smoke] READY_FOR_EXIT")
+	var cur := get_tree().current_scene
+	if cur:
+		cur.queue_free()
+	await get_tree().process_frame
+	if Audio.has_method("_release_all"):
+		Audio._release_all()

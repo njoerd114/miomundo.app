@@ -132,6 +132,22 @@ func _handle_transition(interactable: Interactable, verb: StringName) -> void:
 		return
 	if verb != _DOOR_OPEN_VERB:
 		return
+	_swing_door_then_transition(interactable, object_id)
+
+
+func _swing_door_then_transition(interactable: Interactable, object_id: StringName) -> void:
+	var door_node := interactable.get_parent() as Node2D
+	if door_node == null:
+		_go_through_door(object_id)
+		return
+	var tw := create_tween().set_parallel(true)
+	var dur := 0.35 * A11y.motion_scale()
+	tw.tween_property(door_node, "rotation", -1.1, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(door_node, "modulate:a", 0.0, dur).set_trans(Tween.TRANS_SINE)
+	tw.chain().tween_callback(func() -> void: _go_through_door(object_id))
+
+
+func _go_through_door(object_id: StringName) -> void:
 	match object_id:
 		&"casa.door.inner":
 			World.go_casa_bedroom()
