@@ -29,12 +29,15 @@ func _ready() -> void:
 		push_error("[pgate] no gear button")
 		get_tree().quit(8)
 		return
-	print("[pgate] gear at %s size=%s" % [str(gear.global_position), str(gear.size)])
+	print("[pgate] gear at %s size=%s global_rect=%s" % [str(gear.global_position), str(gear.size), str(gear.get_global_rect())])
+	print("[pgate] gear.mouse_filter=%d gear.disabled=%s gear.visible=%s" % [gear.mouse_filter, gear.disabled, gear.visible])
+	var root_control: Control = hud.get_node("Root")
+	print("[pgate] root.mouse_filter=%d root.size=%s" % [root_control.mouse_filter, root_control.size])
 
-	print("[pgate] short-pressing gear (200ms) — gate must NOT open")
-	hud._on_press_start()
+	print("[pgate] GUI-signal short press (emit button_down / button_up over 200ms) — must NOT open gate")
+	gear.button_down.emit()
 	await get_tree().create_timer(0.2).timeout
-	hud._on_press_end()
+	gear.button_up.emit()
 	await get_tree().process_frame
 	if _find_gate_modal() != null:
 		push_error("[pgate] short press opened gate — should require long press")
@@ -42,16 +45,53 @@ func _ready() -> void:
 		return
 	print("[pgate]   ✓ short press did not open gate")
 
-	print("[pgate] long-pressing gear (1.4s) — gate must open")
-	hud._on_press_start()
+	print("[pgate] GUI-signal long press (hold 1.4s > 1.2s threshold) — must open gate")
+	gear.button_down.emit()
 	await get_tree().create_timer(1.4).timeout
 	await get_tree().process_frame
 	var modal: CanvasLayer = _find_gate_modal()
 	if modal == null:
+		gear.button_up.emit()
 		push_error("[pgate] long press did not open gate")
 		get_tree().quit(10)
 		return
-	print("[pgate]   ✓ long press opened gate")
+	gear.button_up.emit()
+	print("[pgate]   ✓ long press opened gate via gear's button_down signal (confirms HUD routing)")
+
+	modal.queue_free()
+	await get_tree().process_frame
+	hud._modal_open = false
+
+	print("[pgate] VISUAL: snapshot idle gear state + mid-press progress ring")
+	await RenderingServer.frame_post_draw
+	_save_viewport_png("pgate-01-idle")
+
+	hud._pressing = true
+	hud._press_start_ms = Time.get_ticks_msec() - int(0.6 * 1000.0)
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	_save_viewport_png("pgate-02-mid-press-50pct")
+
+	hud._pressing = true
+	hud._press_start_ms = Time.get_ticks_msec() - int(1.0 * 1000.0)
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	_save_viewport_png("pgate-03-mid-press-83pct")
+
+	hud._pressing = false
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+
+	print("[pgate] reopening gate to exercise challenge flow")
+	gear.button_down.emit()
+	await get_tree().create_timer(1.4).timeout
+	await get_tree().process_frame
+	modal = _find_gate_modal()
+	gear.button_up.emit()
+	if modal == null:
+		push_error("[pgate] could not reopen gate after visual snapshots")
+		get_tree().quit(20)
+		return
 
 	var challenge: Dictionary = modal._challenge
 	print("[pgate] challenge: %d %s %d = ?  answer=%d" % [challenge.a, challenge.op_glyph, challenge.b, challenge.answer])
@@ -147,9 +187,36 @@ func _ready() -> void:
 		return
 	print("[pgate]   ✓ settings persisted to disk: %s" % str(d))
 
+	print("[pgate] VISUAL: snapshot settings panel with toggles ON")
+	await RenderingServer.frame_post_draw
+	_save_viewport_png("pgate-04-settings-panel")
+
 	print("[pgate] DONE")
 	print("[pgate] READY_FOR_EXIT")
-	Audio._release_all() if Audio.has_method("_release_all") else null
+	if Audio.has_method("_release_all"):
+		Audio._release_all()
+
+
+func _push_mouse(_vp: Viewport, screen_pos: Vector2, pressed: bool) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = screen_pos
+	motion.global_position = screen_pos
+	Input.parse_input_event(motion)
+	var ev := InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	ev.pressed = pressed
+	ev.position = screen_pos
+	ev.global_position = screen_pos
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+
+
+func _save_viewport_png(label: String) -> void:
+	var img := get_viewport().get_texture().get_image()
+	var p := "/tmp/mio-shots/%s.png" % label
+	img.save_png(p)
+	print("[pgate]   saved %s" % p)
 
 
 func _find_hud() -> Node:
